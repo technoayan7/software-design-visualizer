@@ -144,8 +144,8 @@ export function Player({ showOf, breakable, top, more, next }: Props) {
                 className="flex h-full flex-col lg:justify-center sideways:justify-center"
               >
                 <h1 className="text-balance text-[27px] font-semibold leading-[1.08] tracking-tight text-white sm:text-[34px] lg:text-[clamp(38px,3.7vw,54px)] sideways:text-[24px]">{chapter.title}</h1>
-                <p className="mt-2.5 max-w-[44ch] text-[16px] leading-relaxed text-zinc-300 lg:mt-5 lg:text-[19px] sideways:text-[15px]">{chapter.text}</p>
-                <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1.5 empty:hidden lg:mt-7">
+                <p className="mt-2.5 max-w-[44ch] text-[16px] leading-relaxed text-zinc-300 lg:mt-5 lg:text-[19px] sideways:mt-2 sideways:text-[15px] sideways:leading-normal">{chapter.text}</p>
+                <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1.5 empty:hidden lg:mt-7 sideways:mt-2">
                   {last && breakable && !broken && (
                     <button type="button" onClick={() => flip(breakable)} className={PRIMARY}>
                       <breakable.icon size={17} aria-hidden /> {breakable.offer}

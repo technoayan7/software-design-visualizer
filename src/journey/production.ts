@@ -114,7 +114,7 @@ const START: Part = {
     { id: "env", title: "The app reads them once", text: "The password becomes an environment variable. If it changes later, the app must restart to see it.", see: "app", go: [move("secret-app", 0, 1.8)], file: "pod", seconds: 8 },
     { id: "badge", title: "A badge, not a key", text: "The app also needs S3. It gets a cloud role: a badge that ends after an hour. There is no key to steal.", see: "badge", go: [move("app-badge", 0, 1.8), move("app-badge", 5.4, 7, { back: true, tone: "good" })], file: "role", seconds: 8.5 },
     { id: "probes", title: "Three small questions", text: "Have you started? Can you take work? Are you alive? Customers only come after a yes to the second one.", see: "app", lesson: "selfHealing", file: "pod", seconds: 10 },
-    { id: "startEnd", title: "Ready for customers", text: "Package, settings, passwords, badge, three questions: the same steps every time. Now give it a wrong password.", see: "all", seconds: 9 },
+    { id: "startEnd", title: "Ready for customers", text: "Every new copy goes through the same steps. Now give it a wrong password.", see: "all", seconds: 9 },
   ],
   broken: {
     label: "Wrong password",
