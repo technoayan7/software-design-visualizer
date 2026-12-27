@@ -112,6 +112,8 @@ The project deploys to Vercel with zero configuration (Vite preset). `npm run bu
 
 The sitemap and the preview pictures need the site's full address. Vercel supplies it at build time; on other hosts, build with `SITE_URL=https://your.site`. Without it, there is no sitemap.
 
+Builds made by Vercel count page views with [Vercel Web Analytics](https://vercel.com/docs/analytics): no cookies, and only the page's address without its settings. Local runs and other hosts send nothing.
+
 ## Keyboard
 
 `/` search · `↑` / `↓` switch lesson · `Space` play/pause · `←` / `→` step · `R` reset · `A` without the pattern · `F` fix it / build it step by step · `S` side by side · `Q` quiz · `T` light/dark

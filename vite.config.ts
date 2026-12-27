@@ -67,6 +67,7 @@ function staticPages(): Plugin {
 
 export default defineConfig({
   plugins: [react(), tailwindcss(), staticPages()],
+  define: { ON_VERCEL: JSON.stringify(!!process.env.VERCEL) },
   build: {
     rolldownOptions: {
       output: {
