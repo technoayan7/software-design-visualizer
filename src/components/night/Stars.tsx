@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useReactFlowStoreApi } from "@xyflow/react";
-import { clamp } from "../../journey/foodOrder";
+import { clamp } from "../../journey/clock";
 import { NIGHT } from "../../lib/night";
 import { withAlpha } from "../../lib/theme";
 import { dust, glow, type Point } from "../journey/pen";

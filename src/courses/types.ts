@@ -32,7 +32,7 @@ export interface TopicContent {
   /** The part people get wrong. */
   mixup?: string;
   /** Things that look alike, side by side. The first cell of each row says what is compared. */
-  compare?: { heads: [string, string, ...string[]]; rows: string[][] };
+  compare?: { heads: [string, ...string[]]; rows: string[][] };
   /** A question to check yourself. */
   ask?: { q: string; a: string };
   /** One example, in the one language that fits. `text` has no colours. */

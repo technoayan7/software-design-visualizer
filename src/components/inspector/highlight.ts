@@ -55,10 +55,9 @@ const KAFKA_KEYWORDS = ["kafka", "topics", "console", "producer", "consumer", "g
 
 const DOCKERFILE_KEYWORDS = ["FROM", "RUN", "COPY", "ADD", "WORKDIR", "ENV", "EXPOSE", "CMD", "ENTRYPOINT", "ARG", "USER", "AS", "HEALTHCHECK"];
 
-const YAML_KEYWORDS = [
-  "apiVersion", "kind", "metadata", "spec", "replicas", "selector", "template", "containers", "image", "ports",
-  "resources", "limits", "requests", "strategy", "livenessProbe", "readinessProbe", "true", "false",
-];
+/** In YAML the keys matter, and `tokenize` finds them by their place. */
+const YAML_KEYWORDS = ["true", "false", "null"];
+const YAML_KEY = /^(\s*(?:- )*)([\w./-]+)(?=:(?:\s|$))/;
 
 const SHELL_KEYWORDS = ["kubectl", "docker", "curl", "get", "apply", "describe", "logs", "rollout", "scale", "build", "run", "push", "echo"];
 
@@ -112,7 +111,9 @@ export function tokenize(line: string, lang: Lang): Token[] {
   const style = lang === "sql" ? "dash" : lang === "java" || lang === "cpp" || lang === "go" || lang === "rust" ? "slash" : "hash";
   const re = TOKEN_RE[style];
   let match: RegExpExecArray | null;
-  re.lastIndex = 0;
+  const key = lang === "yaml" && YAML_KEY.exec(line);
+  if (key) tokens.push({ kind: "punct", text: key[1] }, { kind: "keyword", text: key[2] });
+  re.lastIndex = key ? key[0].length : 0;
   while ((match = re.exec(line))) {
     const [text, comment, str, num, ident, space] = match;
     if (comment) tokens.push({ kind: "comment", text });
@@ -121,7 +122,8 @@ export function tokenize(line: string, lang: Lang): Token[] {
     else if (ident) {
       const nextChar = line[re.lastIndex];
       const prevChar = line[match.index - 1];
-      if (keywords.has(ident)) tokens.push({ kind: "keyword", text });
+      const isKey = lang === "yaml" && /^: /.test(line.slice(re.lastIndex)); // { name: shop }
+      if (keywords.has(ident) || isKey) tokens.push({ kind: "keyword", text });
       else if (/^[A-Z]/.test(ident)) tokens.push({ kind: "type", text });
       else if (nextChar === "(") tokens.push({ kind: "fn", text });
       else if (prevChar === "." || (prevChar === ">" && line[match.index - 2] === "-")) tokens.push({ kind: "prop", text });

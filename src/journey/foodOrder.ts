@@ -1,4 +1,4 @@
-import type { PatternId } from "../patterns/types";
+import { clockFor, type Chapter as AnyChapter, type Clock, type Leg as AnyLeg } from "./clock";
 
 /** The parts an order goes through. */
 export const STOPS = ["phone", "gate", "service", "db", "queue", "kitchen", "live"] as const;
@@ -7,14 +7,8 @@ export type Stop = (typeof STOPS)[number];
 export type EdgeId = "phone-gate" | "gate-service" | "service-db" | "service-queue" | "queue-kitchen" | "kitchen-live" | "live-phone";
 export type ChapterId = "tap" | "gate" | "service" | "save" | "note" | "answer" | "dark" | "cook" | "news" | "end";
 
-export interface Chapter {
-  id: ChapterId;
-  title: string;
-  text: string;
-  /** Where to learn the idea behind it. */
-  lesson?: PatternId;
-  seconds: number;
-}
+type Chapter = AnyChapter<ChapterId>;
+type Leg = AnyLeg<EdgeId, ChapterId>;
 
 const START: Chapter[] = [
   { id: "tap", title: "You tap Order", text: "One tap on your phone. But how does the kitchen hear about it? Follow the light.", seconds: 6.5 },
@@ -41,39 +35,7 @@ export const chaptersOf = (off: boolean): Chapter[] =>
       ]
     : [...START, COOK, NEWS, END];
 
-/** One journey on a clock. Everything on screen follows from the time alone, so you can drag through it both ways. */
-export interface Clock {
-  chapters: Chapter[];
-  total: number;
-  startOf: (id: ChapterId) => number;
-  /** The chapter that is on at this time. */
-  indexAt: (t: number) => number;
-}
-
-export function clockOf(off: boolean): Clock {
-  const chapters = chaptersOf(off);
-  let total = 0;
-  const starts = chapters.map((c) => (total += c.seconds) - c.seconds);
-  return {
-    chapters,
-    total,
-    // A chapter that this journey doesn't have never begins.
-    startOf: (id) => starts[chapters.findIndex((c) => c.id === id)] ?? Infinity,
-    indexAt: (t) => Math.max(0, starts.findLastIndex((s) => s <= t)),
-  };
-}
-
-/** A light on its way along one line, between two moments of a chapter. */
-export interface Leg {
-  edge: EdgeId;
-  in: ChapterId;
-  from: number;
-  to: number;
-  /** Which part of the line, 0 to 1. Backwards when the first number is larger. */
-  part?: [number, number];
-  /** It waits where it arrives, until the next leg. */
-  stays?: boolean;
-}
+export const clockOf = (off: boolean): Clock<ChapterId> => clockFor(chaptersOf(off));
 
 /** When the pizza on the screen has become a light. */
 export const BORN = 4.6;
@@ -95,29 +57,5 @@ export const NEWS_LEGS: Leg[] = [
   { edge: "kitchen-live", in: "news", from: 0.2, to: 2 },
   { edge: "live-phone", in: "news", from: 2.9, to: 4.8 },
 ];
-
-export const clamp = (n: number, min = 0, max = 1) => Math.min(max, Math.max(min, n));
-/** Slow, fast, slow. */
-export const ease = (p: number) => {
-  const t = clamp(p);
-  return t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2;
-};
-
-/** Where on which line the light is, or `null` when there is no light to see. */
-export function lightAt(legs: Leg[], clock: Clock, t: number): { edge: EdgeId; at: number } | null {
-  const leg = legs.findLast((l) => clock.startOf(l.in) + l.from <= t);
-  if (!leg) return null;
-  const p = (t - clock.startOf(leg.in) - leg.from) / (leg.to - leg.from);
-  if (p >= 1 && !leg.stays) return null;
-  const [a, b] = leg.part ?? [0, 1];
-  return { edge: leg.edge, at: a + (b - a) * ease(p) };
-}
-
-/** How much of a line has been lit so far, 0 to 1. */
-export function litAt(edge: EdgeId, clock: Clock, t: number): number {
-  const parts = [...ORDER, ...NEWS_LEGS].filter((l) => l.edge === edge && clock.startOf(l.in) + l.from <= t);
-  return Math.max(0, ...parts.map((l) => {
-    const [a, b] = l.part ?? [0, 1];
-    return a > b ? 1 : a + (b - a) * ease((t - clock.startOf(l.in) - l.from) / (l.to - l.from));
-  }));
-}
+/** The legs that light a line for the first time. */
+export const ON_THE_WAY: Leg[] = [...ORDER, ...NEWS_LEGS];

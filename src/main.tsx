@@ -27,6 +27,7 @@ const PAGES: Record<View, ComponentType> = {
   home: Home,
   courses: lazy(() => import("./components/courses/Courses")),
   foodOrder: lazy(() => import("./components/journey/FoodOrder")),
+  production: lazy(() => import("./components/journey/production/Production")),
   zoom: lazy(() => import("./components/zoom/Zoom")),
   map: lazy(() => import("./components/map/LessonMap")),
   roadmap: lazy(() => import("./components/roadmap/Roadmap")),

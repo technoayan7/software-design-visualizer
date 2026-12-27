@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
-import { Check, Search } from "lucide-react";
+import { Check, Play, Search } from "lucide-react";
 import { useProgress } from "../../lib/progress";
-import { searchLessons, searchTopics } from "../../lib/search";
+import { searchJourneys, searchLessons, searchTopics } from "../../lib/search";
 import { courseUrl, lessonUrl } from "../../lib/site";
 import { CATEGORY_META } from "../../lib/theme";
 import type { PatternId } from "../../patterns/types";
@@ -23,6 +23,7 @@ export function SearchButton({ onSelect, look = "icon", className = "" }: Props)
   const { done } = useProgress();
   const results = searchLessons(query);
   const topics = searchTopics(query);
+  const journeys = searchJourneys(query);
 
   const open = () => {
     setQuery("");
@@ -137,6 +138,18 @@ export function SearchButton({ onSelect, look = "icon", className = "" }: Props)
               </a>
             </li>
           ))}
+          {journeys.length > 0 && <li className="px-4 pb-1 pt-3 text-[12.5px] font-medium text-zinc-500">Animated journeys</li>}
+          {journeys.map(({ href, name, tagline }) => (
+            <li key={href}>
+              <a href={href} data-result className="flex items-center gap-3 px-4 py-2 -outline-offset-2 hover:bg-zinc-800 focus-visible:bg-zinc-800">
+                <Play size={13} aria-hidden className="-mx-0.5 shrink-0 text-zinc-400" />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[14.5px] text-zinc-200">{name}</span>
+                  <span className="block text-[13px] text-zinc-400">{tagline}</span>
+                </span>
+              </a>
+            </li>
+          ))}
           {topics.length > 0 && <li className="px-4 pb-1 pt-3 text-[12.5px] font-medium text-zinc-500">Short topics</li>}
           {topics.map(({ course, topic }) => (
             <li key={`${course.id}/${topic.id}`}>
@@ -158,7 +171,7 @@ export function SearchButton({ onSelect, look = "icon", className = "" }: Props)
                 </button>
               ))}
             </span>
-          ) : results.length + topics.length === 0 ? (
+          ) : results.length + journeys.length + topics.length === 0 ? (
             `Nothing matches "${query.trim()}". Try one shorter word.`
           ) : null}
         </div>

@@ -1,7 +1,7 @@
 import { useMemo, type ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
 import { useProgress } from "../../lib/progress";
-import { foodOrderUrl, mapUrl, zoomUrl } from "../../lib/site";
+import { foodOrderUrl, mapUrl, productionUrl, zoomUrl } from "../../lib/site";
 import { CATEGORY_META, withAlpha } from "../../lib/theme";
 import { LESSONS, lessonInfo } from "../../patterns/catalog";
 import { LINKS, layoutMap } from "../map/layout";
@@ -79,8 +79,12 @@ function MapPicture() {
   );
 }
 
+const foodOrder = () => import("../journey/foodOrderShow").then((m) => m.foodOrderShow(false));
+const production = () => import("../journey/production/show").then((m) => m.wholeShow());
+
 const CARDS: Array<{ title: string; text: string; href: string; picture: ReactNode; /** Fills a card of the full width, up to its edges. */ wide?: boolean }> = [
-  { title: "What happens when you order food", text: "One tap on your phone, and seven parts start to work. Follow the light from your phone to the kitchen and back. Then switch the kitchen off.", href: foodOrderUrl(), picture: <JourneyPicture />, wide: true },
+  { title: "What happens when you order food", text: "One tap on your phone, and seven parts start to work. Follow the light from your phone to the kitchen and back. Then switch the kitchen off.", href: foodOrderUrl(), picture: <JourneyPicture load={foodOrder} />, wide: true },
+  { title: "How real software runs", text: "From one line of code to a customer’s answer: Docker, a pipeline, Helm, secrets, gateways, a canary release and monitoring. Watch it, then take the files with you.", href: productionUrl(), picture: <JourneyPicture load={production} />, wide: true },
   { title: "Fly inside a payment system", text: "Start with the whole system. Go into one box, and then into its code. See where each idea is really used.", href: zoomUrl(), picture: <ZoomPicture /> },
   { title: "Your map of software design", text: "Every lesson is a light on one big map. It goes on when you learn it, and fades when it's time to look again.", href: mapUrl(), picture: <MapPicture /> },
 ];
