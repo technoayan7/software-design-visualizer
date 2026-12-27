@@ -1,4 +1,4 @@
-import { clamp } from "../../journey/foodOrder";
+import { clamp } from "../../journey/clock";
 import { NIGHT, NIGHT_PLATE } from "../../lib/night";
 import { withAlpha } from "../../lib/theme";
 

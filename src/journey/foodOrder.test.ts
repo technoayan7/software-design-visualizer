@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { isPatternId } from "../patterns/catalog";
-import { NEWS_LEGS, ORDER, REPLY, chaptersOf, clockOf, lightAt, litAt } from "./foodOrder";
+import { lightAt, litAt } from "./clock";
+import { NEWS_LEGS, ON_THE_WAY, ORDER, REPLY, chaptersOf, clockOf } from "./foodOrder";
 
 describe.each([false, true])("the food order, kitchen off: %s", (off) => {
   const clock = clockOf(off);
@@ -31,9 +32,9 @@ describe.each([false, true])("the food order, kitchen off: %s", (off) => {
   });
 
   it("lights every line by the end, and none at the start", () => {
-    for (const { edge } of [...ORDER, ...NEWS_LEGS]) {
-      expect(litAt(edge, clock, 0)).toBe(0);
-      expect(litAt(edge, clock, clock.total)).toBe(1);
+    for (const { edge } of ON_THE_WAY) {
+      expect(litAt(edge, ON_THE_WAY, clock, 0)).toBe(0);
+      expect(litAt(edge, ON_THE_WAY, clock, clock.total)).toBe(1);
     }
   });
 });

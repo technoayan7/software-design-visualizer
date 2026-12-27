@@ -2,7 +2,7 @@ import { COURSES, courseInfo, topicsOf } from "../courses/catalog.ts";
 import type { CourseInfo } from "../courses/types.ts";
 import { LESSONS, isPatternId, lessonInfo } from "../patterns/catalog.ts";
 import type { LessonInfo, PatternId } from "../patterns/types.ts";
-import { SITE_DESCRIPTION, SITE_NAME, courseUrl, coursesUrl, drawUrl, foodOrderUrl, idOf, lessonUrl, mapUrl, mockUrl, practiceUrl, roadmapUrl, slugOf, zoomUrl } from "./site.ts";
+import { SITE_DESCRIPTION, SITE_NAME, courseUrl, coursesUrl, drawUrl, foodOrderUrl, idOf, lessonUrl, mapUrl, mockUrl, practiceUrl, productionUrl, roadmapUrl, slugOf, zoomUrl } from "./site.ts";
 import { CATEGORY_META } from "./theme.ts";
 
 /** What search engines and link previews show for a page. */
@@ -14,7 +14,7 @@ export interface PageInfo {
   image: string;
 }
 
-export const VIEWS = ["home", "courses", "foodOrder", "zoom", "map", "roadmap", "practice", "mock", "draw"] as const;
+export const VIEWS = ["home", "courses", "foodOrder", "production", "zoom", "map", "roadmap", "practice", "mock", "draw"] as const;
 export type View = (typeof VIEWS)[number];
 
 const info = (path: string, title: string, description: string): PageInfo => ({ path, title: `${title} · ${SITE_NAME}`, description, image: "/og.jpg" });
@@ -23,6 +23,7 @@ export const VIEW_INFO: Record<View, PageInfo> = {
   home: { path: "/", title: `${SITE_NAME}: animated design patterns and system design`, description: SITE_DESCRIPTION, image: "/og.jpg" },
   courses: info(coursesUrl(), "Courses", "Ten short courses on the tools you use at work: Go, Java and Spring Boot, Kafka, MySQL, Redis, Docker, Kubernetes, AWS, Prometheus and Grafana. In simple words."),
   foodOrder: info(foodOrderUrl(), "What happens when you order food", "Follow one food order from your phone to the kitchen and back. An animated journey through a gateway, copies of a service, a database and a queue, in simple words."),
+  production: info(productionUrl(), "How real software runs", "From a code change to a customer's answer: Docker, Helm, Kubernetes, secrets, gateways, canary releases and monitoring. One animated journey, in simple words."),
   zoom: info(zoomUrl(), "Zoom into a payment system", "Fly from a whole payment system into one service, then into the design pattern inside it, and down to the code. Animated, in simple words."),
   map: info(mapUrl(), "Map of software design", "All lessons as one living map: see how design patterns, system design, AI and the cloud fit together. Lessons light up as you learn them."),
   roadmap: info(roadmapUrl(), "Roadmap", "Learning paths for your first job, for mid-level, senior and staff interviews, for Kubernetes and the cloud, and for AI. Each one lists what to learn, in order."),

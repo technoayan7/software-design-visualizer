@@ -1,27 +1,11 @@
-import { BORN, clamp, ease, type ChapterId, type Clock, type Stop } from "../../journey/foodOrder";
+import { clamp, ease } from "../../journey/clock";
+import { BORN, type ChapterId, type Stop } from "../../journey/foodOrder";
 import { withAlpha } from "../../lib/theme";
+import { between, during, pop, wave, type Moment as AnyMoment } from "./motion";
 import { DIM, GOLD, GREEN, NIGHT, PLATE, RED, SOFT, WHITE, at, disc, glow, pizza, plate, ring, tick, write, type Pen } from "./pen";
 import type { Shape } from "./world";
 
-/** One moment of the journey. `since`: seconds since a chapter began, below zero before it. */
-export interface Moment {
-  g: Pen;
-  t: number;
-  since: (id: ChapterId) => number;
-}
-
-export const momentOf = (g: Pen, clock: Clock, t: number): Moment => ({ g, t, since: (id) => t - clock.startOf(id) });
-
-/** 0 before `from`, 1 after `to`, smooth in between. */
-const between = (s: number, from: number, to: number) => ease((s - from) / (to - from));
-/** Rises, stays, and falls again. */
-const during = (s: number, from: number, to: number, soft = 0.4) => Math.min(between(s, from, from + soft), 1 - between(s, to - soft, to));
-/** Jumps a little too far and comes back, like something that lands. */
-const pop = (p: number) => {
-  const t = clamp(p) - 1;
-  return 1 + 2.7 * t ** 3 + 1.7 * t ** 2;
-};
-const wave = (t: number, speed: number, shift = 0) => Math.sin(t * speed + shift);
+type Moment = AnyMoment<ChapterId>;
 
 export const COLOR: Record<Stop, string> = { phone: "#4cc9f0", gate: "#a78bfa", service: "#60a5fa", db: "#2dd4bf", queue: "#f472b6", kitchen: "#fb923c", live: "#22d3ee" };
 export const NAME: Record<Stop, string> = { phone: "Your phone", gate: "API gateway", service: "Order service", db: "Database", queue: "Queue", kitchen: "Kitchen", live: "Live updates" };

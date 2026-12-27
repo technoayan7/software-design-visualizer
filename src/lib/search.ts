@@ -1,5 +1,6 @@
 import { COURSES } from "../courses/catalog";
 import type { CourseInfo, TopicInfo } from "../courses/types";
+import { JOURNEYS, type JourneyInfo } from "./journeys";
 import { CATEGORY_META } from "./theme";
 import { LESSONS } from "../patterns/catalog";
 import type { LessonInfo } from "../patterns/types";
@@ -38,6 +39,11 @@ export const searchLessons = (query: string): LessonInfo[] => find(INDEX, query)
 const TOPICS = COURSES.flatMap((course) =>
   course.sections.flatMap((section) => section.topics.map((topic) => ({ course, topic, places: [words(topic.name), words(topic.words ?? ""), words(`${course.name} ${section.name}`)] }))),
 );
+
+const JOURNEY_INDEX = JOURNEYS.map((journey) => ({ journey, places: [words(journey.name), words(journey.words), words(journey.tagline)] }));
+
+/** Animated journeys, and the parts of the long one. */
+export const searchJourneys = (query: string): JourneyInfo[] => find(JOURNEY_INDEX, query).map((hit) => hit.journey);
 
 /** Topics of all courses. "redis cluster" finds the topic Cluster in the Redis course. */
 export const searchTopics = (query: string): Array<{ course: CourseInfo; topic: TopicInfo }> => find(TOPICS, query);
