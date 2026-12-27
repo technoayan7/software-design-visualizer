@@ -5,6 +5,7 @@ import { FlowStage } from "./components/flow/FlowStage";
 import { Inspector } from "./components/inspector/Inspector";
 import { PatternDrawer } from "./components/layout/PatternDrawer";
 import { TopBar } from "./components/layout/TopBar";
+import { PageViews } from "./components/PageViews";
 import { useAudioPulse } from "./hooks/useAudioPulse";
 import { useLessonProgress } from "./hooks/useLessonProgress";
 import { useKeyboardShortcuts } from "./hooks/useKeyboardShortcuts";
@@ -394,6 +395,7 @@ export default function App({ initialLesson }: { initialLesson: PatternDefinitio
 
   return (
     <div className="flex h-dvh w-screen flex-col overflow-hidden bg-[var(--canvas)] text-zinc-200">
+      <PageViews path={lessonUrl(patternId)} />
       <TopBar
         pattern={pattern}
         anti={anti}

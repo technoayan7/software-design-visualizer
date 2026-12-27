@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client";
 import "./index.css";
 import { ErrorBoundary, NotFoundPage } from "./components/ErrorPage";
 import { Home } from "./components/home/Home";
+import { PageViews } from "./components/PageViews";
 import { loadCourse } from "./courses";
 import type { CourseInfo } from "./courses/types";
 import { movedTo, pageAt, type View } from "./lib/pages";
@@ -50,6 +51,8 @@ createRoot(document.getElementById("root")!).render(
           <Page />
         </Suspense>
       </MotionConfig>
+      {/* The lesson player counts its own, because readers switch lessons inside it. */}
+      {!(page && "lesson" in page) && <PageViews path={window.location.pathname} />}
     </ErrorBoundary>
   </StrictMode>,
 );
