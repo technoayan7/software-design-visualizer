@@ -1,6 +1,7 @@
 import { StrictMode, Suspense, lazy, type ComponentType } from "react";
 import { MotionConfig } from "framer-motion";
 import { createRoot } from "react-dom/client";
+import { Analytics } from "@vercel/analytics/react";
 import "./index.css";
 import { ErrorBoundary, NotFoundPage } from "./components/ErrorPage";
 import { Home } from "./components/home/Home";
@@ -51,5 +52,6 @@ createRoot(document.getElementById("root")!).render(
         </Suspense>
       </MotionConfig>
     </ErrorBoundary>
+    <Analytics />
   </StrictMode>,
 );
