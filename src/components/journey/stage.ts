@@ -215,8 +215,6 @@ export function drawFrame(g: Pen, frame: Frame) {
 
 export interface Stage {
   play: (on: boolean) => void;
-  /** How fast time runs, and a moment it may not pass yet: for a voice that needs longer than the picture. */
-  pace: (speed: number, notPast: number) => void;
   /** Goes to a moment. The camera flies there, unless `still`. */
   seek: (t: number, still?: boolean) => void;
   setShow: (show: Show) => void;
@@ -230,8 +228,6 @@ export function createStage(canvas: HTMLCanvasElement, area: HTMLElement, first:
   let show = first;
   let t = 0;
   let playing = false;
-  let speed = 1;
-  let notPast = Infinity;
   let raf = 0;
   let last = 0;
   let size = { width: 1, height: 1, free: { x: 0, y: 0, w: 1, h: 1 } };
@@ -258,7 +254,7 @@ export function createStage(canvas: HTMLCanvasElement, area: HTMLElement, first:
     const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
     last = now;
     if (playing) {
-      t = Math.min(show.clock.total, Math.max(t, Math.min(notPast, t + dt * speed)));
+      t = Math.min(show.clock.total, t + dt);
       if (t === show.clock.total) {
         playing = false;
         onEnd();
@@ -301,10 +297,6 @@ export function createStage(canvas: HTMLCanvasElement, area: HTMLElement, first:
     play(on) {
       playing = on;
       start();
-    },
-    pace(nextSpeed, moment) {
-      speed = nextSpeed;
-      notPast = moment;
     },
     seek(next, still = false) {
       const was = look(t);

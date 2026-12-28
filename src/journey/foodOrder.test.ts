@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { speakingSeconds } from "../lib/voice";
 import { isPatternId } from "../patterns/catalog";
 import { lightAt, litAt } from "./clock";
 import { NEWS_LEGS, ON_THE_WAY, ORDER, REPLY, chaptersOf, clockOf } from "./foodOrder";
@@ -12,13 +11,6 @@ describe.each([false, true])("the food order, kitchen off: %s", (off) => {
       const words = `${c.title} ${c.text}`.split(" ").length;
       expect(c.seconds, c.id).toBeGreaterThanOrEqual(words / 4);
       if (c.lesson) expect(isPatternId(c.lesson)).toBe(true);
-    }
-  });
-
-  it("has words for the voice in every chapter, and never slows the picture down too much for them", () => {
-    for (const { id, say, seconds } of chaptersOf(off)) {
-      expect(say, id).toMatch(/^[A-Za-z ,.:?]+[.?]$/); // no code and no signs: a voice reads those badly
-      expect(speakingSeconds(say!), id).toBeLessThanOrEqual(seconds * 1.5);
     }
   });
 
