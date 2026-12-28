@@ -1,8 +1,10 @@
 /// <reference types="vitest/config" />
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
-import { createServer, defineConfig, type Plugin, type ViteDevServer } from "vite";
+import { gzipSync } from "node:zlib";
+import { createServer, defineConfig, type Plugin, type Rolldown, type ViteDevServer } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 
@@ -34,6 +36,36 @@ function lastChanges(root: string): Map<string, string> {
   return days;
 }
 
+/** Every page needs the files of the app itself, and the list of all lessons is the way to the others. */
+function coreFiles(bundle: Rolldown.OutputBundle): string[] {
+  const core = new Set<string>();
+  const add = (file: string) => {
+    const chunk = bundle[file];
+    if (core.has(file) || chunk?.type !== "chunk") return;
+    core.add(file);
+    chunk.imports.forEach(add);
+    chunk.viteMetadata?.importedCss.forEach((css) => core.add(css));
+  };
+  for (const [file, chunk] of Object.entries(bundle)) if (chunk.type === "chunk" && (chunk.isEntry || chunk.facadeModuleId?.endsWith("/lessons/Lessons.tsx"))) add(file);
+  return [...core];
+}
+
+/** What `src/offline/sw.js` needs: the list of all files, and a version that changes with any of them. */
+function offlineFiles(outDir: string, bundle: Rolldown.OutputBundle, shell: string, worker: string): Record<string, string> {
+  const own = ["/favicon.svg"];
+  const files = [...own, ...Object.keys(bundle).filter((f) => f.startsWith("assets/")).toSorted().map((f) => `/${f}`)];
+  const version = createHash("sha256").update(shell).update(files.join()).digest("hex").slice(0, 12);
+  const size = files.reduce((sum, file) => {
+    const bytes = readFileSync(join(outDir, file));
+    return sum + (file.endsWith(".woff2") ? bytes : gzipSync(bytes)).length;
+  }, 0);
+  return {
+    "offline.html": shell,
+    "offline.json": JSON.stringify({ version, size, core: [...own, ...coreFiles(bundle).map((f) => `/${f}`)], files }),
+    "sw.js": worker.replace("__VERSION__", version),
+  };
+}
+
 /** Writes one HTML file per page, with the page's own text in it, because many crawlers don't run JavaScript. The app itself is the same in all of them. */
 function staticPages(): Plugin {
   let root = "";
@@ -51,14 +83,16 @@ function staticPages(): Plugin {
     // The dev server has one index.html for every address.
     transformIndexHtml: async (html, { server, originalUrl }) =>
       server ? (await loadPageHtml(server)).pageHtml(html, (originalUrl ?? "/").split(/[?#]/)[0], SITE) : html,
-    async writeBundle() {
+    async writeBundle(_, bundle) {
       const template = readFileSync(join(outDir, "index.html"), "utf8");
       // The lessons are written for Vite, so Vite has to load them.
       const loader = await createServer({ root, configFile: false, logLevel: "error", server: { middlewareMode: true, hmr: false, ws: false }, appType: "custom" });
       try {
-        const { PATHS_OF_PAGES, pageHtml, sourceOf } = await loadPageHtml(loader);
+        const { PATHS_OF_PAGES, pageHtml, shellHtml, sourceOf } = await loadPageHtml(loader);
         for (const path of PATHS_OF_PAGES) write(join(path, "index.html"), await pageHtml(template, path, SITE));
         write("404.html", await pageHtml(template, "/404", SITE));
+        const offline = offlineFiles(outDir, bundle, shellHtml(template), readFileSync(join(root, "src/offline/sw.js"), "utf8"));
+        for (const [file, text] of Object.entries(offline)) write(file, text);
         if (SITE) {
           const days = lastChanges(root);
           const urls = PATHS_OF_PAGES.map((path) => {

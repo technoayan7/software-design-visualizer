@@ -35,9 +35,19 @@ export const NotFoundPage = () => (
   </MessagePage>
 );
 
+const RELOAD = "rounded-xl bg-zinc-100 px-4 py-2.5 text-[15px] font-semibold text-zinc-950 transition-colors hover:bg-zinc-50";
+
+const NotSavedPage = () => (
+  <MessagePage title="This page isn't saved yet" text="You're offline, and you haven't opened this page on this device before. Open it once with internet. Or save the whole site: the button is on the home page.">
+    <a href="/" className={RELOAD}>
+      Go to the home page
+    </a>
+  </MessagePage>
+);
+
 const ErrorPage = () => (
   <MessagePage title="Something went wrong" text="This page didn't load properly. Check your internet connection, then reload. That also helps if the site was updated while you had it open.">
-    <button type="button" onClick={() => window.location.reload()} className="rounded-xl bg-zinc-100 px-4 py-2.5 text-[15px] font-semibold text-zinc-950 transition-colors hover:bg-zinc-50">
+    <button type="button" onClick={() => window.location.reload()} className={RELOAD}>
       Reload the page
     </button>
   </MessagePage>
@@ -52,6 +62,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: 
   }
 
   render() {
-    return this.state.failed ? <ErrorPage /> : this.props.children;
+    if (!this.state.failed) return this.props.children;
+    return navigator.onLine ? <ErrorPage /> : <NotSavedPage />;
   }
 }

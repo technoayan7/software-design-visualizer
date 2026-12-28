@@ -4,10 +4,12 @@ import { createRoot } from "react-dom/client";
 import "./index.css";
 import { ErrorBoundary, NotFoundPage } from "./components/ErrorPage";
 import { Home } from "./components/home/Home";
+import { OfflineNote } from "./components/offline/OfflineNote";
 import { PageViews } from "./components/PageViews";
 import { loadCourse } from "./courses";
 import type { CourseInfo } from "./courses/types";
 import { movedTo, pageAt, type View } from "./lib/pages";
+import { startOffline } from "./offline/offline";
 import { loadLesson } from "./patterns";
 import type { PatternId } from "./patterns/catalog";
 
@@ -58,5 +60,7 @@ createRoot(document.getElementById("root")!).render(
       {/* The lesson player counts its own, because readers switch lessons inside it. */}
       {!(page && "lesson" in page) && <PageViews path={window.location.pathname} />}
     </ErrorBoundary>
+    <OfflineNote />
   </StrictMode>,
 );
+startOffline();

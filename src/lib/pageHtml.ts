@@ -39,6 +39,9 @@ export async function pageHtml(template: string, path: string, site: string): Pr
   return template.replace(HEAD, () => head).replace(TEXT, () => `<div class="page-text">\n${text}\n${SITE_LINKS}\n</div>`);
 }
 
+/** The app without the text of any page. It opens every address when there is no internet. */
+export const shellHtml = (template: string) => template.replace(HEAD, `<title>${SITE_NAME}</title>\n    <meta name="robots" content="noindex" />`).replace(TEXT, "");
+
 /** The file a page's words come from, to say when they last changed. The other pages are made of many files. */
 export function sourceOf(path: string): string | null {
   const page = pageAt(path);

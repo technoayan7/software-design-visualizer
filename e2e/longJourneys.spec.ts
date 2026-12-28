@@ -12,8 +12,6 @@ const LONG = [
   { name: "AI assistant", parts: ai.PARTS, guide: AI_GUIDE, urlOf: aiAssistantUrl },
 ];
 
-test.beforeEach(({ page }) => page.route("https://fonts.googleapis.com/**", (route) => route.fulfill({ contentType: "text/css", body: "" })));
-
 const heading = (page: Page) => page.getByRole("heading", { level: 1 });
 const slider = (page: Page) => page.getByRole("slider", { name: "Place in the journey" });
 const trackErrors = (page: Page) => {

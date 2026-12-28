@@ -2,8 +2,6 @@ import { expect, test, type Page } from "@playwright/test";
 import { clockOf } from "../src/journey/foodOrder";
 
 const URL = "/journeys/food-order";
-test.beforeEach(({ page }) => page.route("https://fonts.googleapis.com/**", (route) => route.fulfill({ contentType: "text/css", body: "" })));
-
 const heading = (page: Page) => page.getByRole("heading", { level: 1 });
 const slider = (page: Page) => page.getByRole("slider", { name: "Place in the journey" });
 const kitchen = (page: Page) => page.getByRole("switch", { name: "Kitchen power" });
