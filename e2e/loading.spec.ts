@@ -74,7 +74,7 @@ test("the error page leads back to all lessons", async ({ page }) => {
   await page.route(lessonFile("strategy"), (route) => route.abort());
   await page.goto("/lessons/strategy");
   await page.getByRole("link", { name: "See all lessons" }).click();
-  await expect(heading(page)).toHaveText("Watch software design work");
+  await expect(heading(page)).toHaveText("All 110 lessons");
 });
 
 test("code that can't load says so, and the lesson still plays", async ({ page }) => {

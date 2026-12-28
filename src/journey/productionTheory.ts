@@ -1,15 +1,4 @@
-import type { TopicContent } from "../courses/types";
-
-/** The ideas behind the files: not only what a setting does, but why it is set this way, and what happens when it is wrong. */
-export interface Theory {
-  name: string;
-  what: string;
-  compare?: TopicContent["compare"];
-  /** Why this, and not the other way. */
-  why?: string;
-  /** What you see when it is wrong. */
-  wrong?: string;
-}
+import type { Theory } from "./guide";
 
 export const THEORY: Record<string, Theory[]> = {
   build: [

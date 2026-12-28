@@ -1,7 +1,7 @@
 import { withAlpha } from "../../../lib/theme";
 import { between, during, pop, wave } from "../motion";
 import { DIM, GOLD, GREEN, NIGHT, RED, SOFT, WHITE, at, disc, glow, ring, tick, write } from "../pen";
-import { SPEED, STORE, WORK, box, card, chip, cross, drum, machines, meter, mono, row, sheet, type Copy, type Scene } from "./kit";
+import { SPEED, STORE, WORK, box, card, chip, cross, drum, machines, meter, mono, row, sheet, type Copy, type Scene } from "../kit";
 
 /** The settings file: one number changes. */
 export const settings: Scene = ({ g, since }) => {

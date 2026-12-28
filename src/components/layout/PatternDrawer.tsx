@@ -2,7 +2,7 @@ import { useState } from "react";
 import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
 import { Check, ChevronsLeft, ChevronsRight, Keyboard } from "lucide-react";
 import { useProgress } from "../../lib/progress";
-import { roadmapUrl } from "../../lib/site";
+import { lessonsUrl, roadmapUrl } from "../../lib/site";
 import { CATEGORY_META, SPRING, TRACK_META, ink, withAlpha } from "../../lib/theme";
 import { CATEGORIES, LESSONS, lessonInfo } from "../../patterns/catalog";
 import { TRACKS, type PatternId, type Track } from "../../patterns/types";
@@ -84,7 +84,7 @@ function DrawerBody({ open, onToggle, current, onSelect }: Props) {
         <AnimatePresence initial={false}>
           {open && (
             <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex gap-4 whitespace-nowrap pl-1 text-[13px] text-zinc-400">
-              <a href="/" className="hover:text-zinc-200">
+              <a href={lessonsUrl()} className="hover:text-zinc-200">
                 ← All lessons
               </a>
               <a href={roadmapUrl()} className="hover:text-zinc-200">

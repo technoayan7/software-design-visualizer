@@ -2,7 +2,7 @@ import { clamp } from "../../../journey/clock";
 import { withAlpha } from "../../../lib/theme";
 import { between, during, pop, wave } from "../motion";
 import { DIM, GOLD, GREEN, NIGHT, RED, SOFT, WHITE, at, disc, glow, plate, ring, tick, write, type Pen } from "../pen";
-import { DOOR, PEOPLE, SPEED, STORE, WORK, box, card, chip, cross, drum, meter, mono, pod, spinner, type Scene } from "./kit";
+import { DOOR, PEOPLE, SPEED, STORE, WORK, box, card, chip, cross, drum, meter, mono, pod, spinner, type Scene } from "../kit";
 
 /** The customer's phone: a button, a wait, and an answer. */
 export const phone: Scene = ({ g, t, since }) => {

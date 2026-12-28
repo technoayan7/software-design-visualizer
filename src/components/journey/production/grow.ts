@@ -2,7 +2,7 @@ import { clamp } from "../../../journey/clock";
 import { withAlpha } from "../../../lib/theme";
 import { between, during, wave } from "../motion";
 import { DIM, GOLD, GREEN, NIGHT, RED, SOFT, WHITE, at, disc, glow, ring, tick, write } from "../pen";
-import { DOOR, SPEED, WORK, box, card, chip, loadColor, machines, meter, mix, pod, type Copy, type Scene } from "./kit";
+import { DOOR, SPEED, WORK, box, card, chip, loadColor, machines, meter, mix, pod, type Copy, type Scene } from "../kit";
 
 /** All copies on all machines. Their colour says how busy they are. */
 export const copies: Scene = ({ g, t, since }) => {

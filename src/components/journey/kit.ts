@@ -1,10 +1,10 @@
-import { clamp } from "../../../journey/clock";
-import { withAlpha } from "../../../lib/theme";
-import type { Moment as AnyMoment } from "../motion";
-import { pop, wave } from "../motion";
-import { DIM, GOLD, GREEN, NIGHT, PLATE, RED, SOFT, WHITE, at, disc, glow, plate, ring, tick, write, type Pen } from "../pen";
+import { clamp } from "../../journey/clock";
+import { withAlpha } from "../../lib/theme";
+import type { Moment as AnyMoment } from "./motion";
+import { pop, wave } from "./motion";
+import { DIM, GOLD, GREEN, NIGHT, PLATE, RED, SOFT, WHITE, at, disc, glow, plate, ring, tick, write, type Pen } from "./pen";
 
-/** What the machines of the production journey are made of. */
+/** What the machines of a journey are made of. */
 export type Moment = AnyMoment;
 export type Scene = (moment: Moment) => void;
 

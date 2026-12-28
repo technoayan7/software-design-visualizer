@@ -37,27 +37,69 @@ for (const pattern of LESSONS) {
   });
 }
 
-test("landing page: lists every lesson, opens one and comes back", async ({ page }) => {
+test("landing page: a newcomer starts with a journey, and goes on to the first lesson", async ({ page }) => {
   const errors = trackErrors(page);
   await page.goto("/");
   await expect(page).toHaveTitle(/^Software Design Visualizer/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Watch software design work");
-  const listed = await page.locator("main section[id] a").evaluateAll((links) => links.map((a) => a.getAttribute("href")));
-  expect(listed.toSorted()).toEqual(LESSONS.map((l) => lessonUrl(l.id)).toSorted());
+  await page.getByRole("link", { name: "Start: follow a pizza order" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("You tap Order");
+  const slider = page.getByRole("slider", { name: "Place in the journey" });
+  await slider.fill((await slider.getAttribute("max"))!);
+  await page.getByRole("link", { name: "Next: how a website opens" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "What Happens When You Open a Website" })).toBeVisible();
+  expect(errors).toEqual([]);
+});
 
-  await expect(page.getByRole("link", { name: "Start your first lesson" })).toHaveAttribute("href", lessonUrl("solid"));
-  for (const [name, href] of [["Answer real questions", "/practice"], ["Take a mock interview", "/mock-interview"], ["Draw it, then defend it", "/draw"], ["What happens when you order food", "/journeys/food-order"], ["How real software runs", "/journeys/production"], ["Fly inside a payment system", "/zoom"], ["Your map of software design", "/map"]]) {
-    await expect(page.getByRole("link", { name: new RegExp(`^${name}`) })).toHaveAttribute("href", href);
+test("landing page: leads to every part of the site", async ({ page }) => {
+  await page.goto("/");
+  const main = page.getByRole("main");
+  for (const [name, href] of [["What happens when you order food", "/journeys/food-order"], ["How an AI assistant works", "/journeys/ai-assistant"], ["How real software runs", "/journeys/production"], ["All journeys", "/journeys"], ["See all lessons", "/lessons"], ["System design", "/lessons#hld"], ["Courses", "/courses"], ["Kafka", "/courses/kafka"], ["Answer real questions", "/practice"], ["Take a mock interview", "/mock-interview"], ["Draw it, then defend it", "/draw"]]) {
+    await expect(main.getByRole("link", { name: new RegExp(`^${name}`) })).toHaveAttribute("href", href);
   }
+});
+
+test("lessons page: lists every lesson, opens one and comes back", async ({ page }) => {
+  const errors = trackErrors(page);
+  await page.goto("/lessons");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("All 110 lessons");
+  await expect(page).toHaveTitle(/^All lessons/);
+  const listed = await page.locator("main section[id] a").evaluateAll((links) => links.map((a) => a.getAttribute("href")));
+  const journeys = ["/journeys/food-order", "/journeys/ai-assistant", "/journeys/production"];
+  expect(listed.toSorted()).toEqual([...LESSONS.map((l) => lessonUrl(l.id)), ...journeys].toSorted());
+  await expect(page.getByRole("link", { name: /^Your map of software design/ })).toHaveAttribute("href", "/map");
 
   await page.getByRole("link", { name: /^Load Balancer/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Load Balancer", exact: true })).toBeVisible();
   await expect(page).toHaveTitle("Load Balancer · Software Design Visualizer");
-  await page.getByRole("link", { name: "Home: all lessons" }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Watch software design work");
   await page.goBack();
-  await expect(page.getByRole("heading", { level: 1, name: "Load Balancer", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("All 110 lessons");
   expect(errors).toEqual([]);
+});
+
+test("lessons page: a link to a subject opens at that subject", async ({ page }) => {
+  await page.goto("/lessons#ai");
+  await expect(page.getByRole("heading", { level: 2, name: /^AI systems/ })).toBeInViewport();
+});
+
+test("journeys page: shows every journey, and is in the menu", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Journeys" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Journeys");
+  await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Journeys" })).toHaveAttribute("aria-current", "page");
+  for (const [name, href] of [["What happens when you order food", "/journeys/food-order"], ["How an AI assistant works", "/journeys/ai-assistant"], ["How real software runs", "/journeys/production"], ["Fly inside a payment system", "/zoom"]]) {
+    await expect(page.getByRole("link", { name: new RegExp(`^${name}`) })).toHaveAttribute("href", href);
+  }
+});
+
+test("on a phone, the menu holds the pages that don't fit in the bar", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/journeys/food-order"); // the menu must open over the picture
+  await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link")).toHaveText(["Journeys", "Lessons"]);
+  await page.getByRole("button", { name: "More" }).click();
+  await expect(page.getByRole("button", { name: "Midnight" })).toBeInViewport();
+  await page.getByRole("link", { name: "Courses" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Courses");
 });
 
 test("landing page: the lesson plays by itself, and survives a crash", async ({ page }) => {
@@ -94,7 +136,7 @@ test("landing page: still works when the playing lesson can't be loaded", async 
   await page.route(/\/LiveLesson\.tsx/, (route) => route.abort());
   await page.goto("/");
   await expect(page.getByText("The animation didn't load.")).toBeVisible();
-  await expect(page.getByRole("link", { name: "Start your first lesson" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Start: follow a pizza order" })).toBeVisible();
 });
 
 test("pages open even when the web fonts never arrive", async ({ page }) => {

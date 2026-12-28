@@ -369,6 +369,7 @@ export const prompts: PatternDefinition = {
       { id: "llm", note: "Why a model guesses so convincingly, and why the same prompt can give two answers." },
       { id: "guardrails", note: "What to do when an email contains orders for your AI." },
       { id: "aiAgents", note: "The next step: the model may also use tools and work in several rounds." },
+      { id: "contextEngineering", note: "What else lies in front of the model, next to your prompt." },
     ],
   },
   interview: {

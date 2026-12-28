@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Ellipsis } from "lucide-react";
 
-export interface MenuItem {
-  label: string;
-  icon: ReactNode;
-  onSelect: () => void;
-}
+/** Does something on this page, or opens another one. */
+export type MenuItem = { label: string; icon: ReactNode } & ({ onSelect: () => void } | { href: string; current?: boolean });
+
+const ROW = "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-[14px] text-zinc-200 hover:bg-zinc-800";
 
 /** Phones: the actions that don't fit in the top bar, each with its name; `children` go below them. */
 export function MoreMenu({ items, children }: { items: MenuItem[]; children?: ReactNode }) {
@@ -37,7 +36,13 @@ export function MoreMenu({ items, children }: { items: MenuItem[]; children?: Re
       </button>
       {open && (
         <div className="absolute right-0 top-11 z-50 w-64 rounded-xl border border-zinc-700 bg-zinc-900 p-1.5 shadow-2xl">
-          {items.map((item) => (
+          {items.map((item) =>
+            "href" in item ? (
+              <a key={item.label} href={item.href} aria-current={item.current ? "page" : undefined} className={`${ROW} ${item.current ? "font-semibold" : ""}`}>
+                <span className="text-zinc-400">{item.icon}</span>
+                {item.label}
+              </a>
+            ) : (
             <button
               key={item.label}
               type="button"
@@ -45,12 +50,13 @@ export function MoreMenu({ items, children }: { items: MenuItem[]; children?: Re
                 setOpen(false);
                 item.onSelect();
               }}
-              className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-[14px] text-zinc-200 hover:bg-zinc-800"
+              className={ROW}
             >
               <span className="text-zinc-400">{item.icon}</span>
               {item.label}
             </button>
-          ))}
+            ),
+          )}
           {children && <div className="mt-1.5 border-t border-zinc-700 p-1.5 pt-3">{children}</div>}
         </div>
       )}

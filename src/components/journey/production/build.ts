@@ -1,7 +1,7 @@
 import { withAlpha } from "../../../lib/theme";
 import { between, during, wave } from "../motion";
 import { DIM, GOLD, GREEN, NIGHT, RED, SOFT, WHITE, at, disc, glow, ring, tick, write } from "../pen";
-import { PEOPLE, STORE, THING, WORK, box, card, chip, crate, cross, mono, spinner, type Scene } from "./kit";
+import { PEOPLE, STORE, THING, WORK, box, card, chip, crate, cross, mono, spinner, type Scene } from "../kit";
 
 /** An editor on a laptop. One line of code gets a new number. */
 export const laptop: Scene = ({ g, t, since }) => {

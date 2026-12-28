@@ -321,6 +321,7 @@ export const aiAgents: PatternDefinition = {
       { id: "mcp", note: "A standard way to plug tools into any agent." },
       { id: "rag", note: "Often one of the tools: search our documents, then go on." },
       { id: "guardrails", note: "What to do when text that a tool brings back tries to trick the agent." },
+      { id: "agentHarness", note: "The code around the loop: limits, saving, and asking a person first." },
     ],
   },
   interview: {

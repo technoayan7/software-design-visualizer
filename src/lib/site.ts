@@ -16,6 +16,9 @@ export const drawUrl = (lesson?: string) => (lesson ? `/draw?lesson=${lesson}` :
 export const zoomUrl = (box?: string, code = false) => `/zoom${box ? `?in=${box}${code ? "&code=1" : ""}` : ""}`;
 export const foodOrderUrl = () => "/journeys/food-order";
 export const productionUrl = (part?: string) => `/journeys/production${part ? `?part=${part}` : ""}`;
+export const aiAssistantUrl = (part?: string) => `/journeys/ai-assistant${part ? `?part=${part}` : ""}`;
 export const mapUrl = (lesson?: string) => (lesson ? `/map?at=${slugOf(lesson)}` : "/map");
+export const journeysUrl = () => "/journeys";
+export const lessonsUrl = (track?: string) => `/lessons${track ? `#${track}` : ""}`;
 export const coursesUrl = () => "/courses";
 export const courseUrl = (course: string, topic?: string) => `/courses/${course}${topic ? `#${topic}` : ""}`;

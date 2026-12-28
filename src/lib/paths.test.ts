@@ -14,6 +14,12 @@ describe("learning paths", () => {
     expect(lessonsOf(getPath("all")).toSorted()).toEqual(LESSONS.map((l) => l.id).toSorted());
   });
 
+  it("'Everything' starts with a lesson that needs no code, and goes on from there", () => {
+    const all = getPath("all");
+    expect(nextLesson(all, new Set())).toBe("openWebsite"); // the food order journey leads here too
+    expect(nextLesson(all, new Set(["openWebsite"]), "openWebsite")).toBe("dns");
+  });
+
   it("offers the next unfinished lesson, and starts over for skipped ones", () => {
     const infra = getPath("infra"); // containerVsVm, dockerLayers, ecr, k8sBasics, loadBalancer, …, monitoring
     expect(nextLesson(infra, new Set())).toBe("containerVsVm");

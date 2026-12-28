@@ -2,7 +2,7 @@ import { clamp } from "../../../journey/clock";
 import { withAlpha } from "../../../lib/theme";
 import { between, during, pop, wave } from "../motion";
 import { DIM, GOLD, GREEN, RED, SOFT, WHITE, at, disc, glow, plate, ring, write, type Pen } from "../pen";
-import { PEOPLE, SPEED, STORE, WORK, box, card, chip, mono, person, type Scene } from "./kit";
+import { PEOPLE, SPEED, STORE, WORK, box, card, chip, mono, person, type Scene } from "../kit";
 
 /** Lines that keep coming. One of them explains everything. */
 export const logs: Scene = ({ g, t, since }) => {

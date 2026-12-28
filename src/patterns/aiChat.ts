@@ -340,6 +340,7 @@ export const aiChat: PatternDefinition = {
       { id: "rag", note: "The next feature people ask for: answers from their own documents." },
       { id: "realtime", note: "More about server-sent events, and when a WebSocket fits better." },
       { id: "rateLimiter", note: "How to count messages per user when there are many API servers." },
+      { id: "llmGateway", note: "One door to all models: routing, saved answers and a second provider." },
     ],
   },
   interview: {

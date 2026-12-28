@@ -1,26 +1,7 @@
-import type { Lang } from "../patterns/types";
+import type { GuidePart, JourneyGuide } from "./guide";
+import { THEORY } from "./productionTheory";
 
-/** What stands under the journey: for every part, what you need, the files, and the point people get wrong. */
-export interface GuideFile {
-  /** Used in the address: `/journeys/production#dockerfile`. */
-  id: string;
-  name: string;
-  /** One sentence: what this file is for. */
-  about: string;
-  lang: Lang;
-  text: string;
-  /** The words in it that matter, and what they do. */
-  notes: Array<[code: string, meaning: string]>;
-}
-
-export interface GuidePart {
-  needs: Array<[name: string, why: string]>;
-  files: GuideFile[];
-  mixup: string;
-  ask: { q: string; a: string };
-}
-
-export const GUIDE: Record<string, GuidePart> = {
+const PARTS: Record<string, GuidePart> = {
   build: {
     needs: [
       ["A Git repository", "Keeps the code, every old version of it, and who changed what."],
@@ -851,7 +832,7 @@ kubectl argo rollouts abort shop -n shop`,
 };
 
 /** Building it for the first time: one step after the other, and it works after each of them. */
-export const FIRST_STEPS: Array<[step: string, why: string]> = [
+const STEPS: JourneyGuide["steps"]["list"] = [
   ["Run it in Docker on your laptop", "Write the Dockerfile. If it doesn't run here, it won't run anywhere."],
   ["Let a pipeline build it", "Tests, image, registry. From now on, nobody builds by hand."],
   ["Start it in a small cluster", "A Deployment with two copies, a Service, and the three health checks."],
@@ -864,5 +845,10 @@ export const FIRST_STEPS: Array<[step: string, why: string]> = [
   ["Release in small steps", "A canary needs good numbers, so it comes last."],
 ];
 
-/** The part that a file belongs to. */
-export const partOfFile = (id: string) => Object.keys(GUIDE).find((part) => GUIDE[part].files.some((f) => f.id === id));
+export const GUIDE: JourneyGuide = {
+  title: "What you need to set it up",
+  intro: "The tools, the files and the theory behind them, part by part. The shop is made up, but the files are real: change the names, and you can use them.",
+  parts: PARTS,
+  theory: THEORY,
+  steps: { intro: "Nobody builds all of this in one week. Go in this order: after every step, you have something that works.", list: STEPS },
+};

@@ -25,5 +25,5 @@ test("an unknown address says so, and leads back", async ({ page }) => {
   await page.goto("/lessons/nothing-here");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("This page doesn't exist");
   await page.getByRole("link", { name: "See all lessons" }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Watch software design work");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("All 110 lessons");
 });

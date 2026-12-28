@@ -299,6 +299,7 @@ export const mcp: PatternDefinition = {
       { id: "aiAgents", note: "The loop that uses the tools. MCP is how the tools get plugged in." },
       { id: "apiStyles", note: "REST and friends are made for programs that know the API. An MCP server explains itself to a model." },
       { id: "adapter", note: "Each MCP server is an adapter: it gives a system with its own shape one shared plug." },
+      { id: "toolCalling", note: "How a model asks for a tool in the first place." },
     ],
   },
   interview: {

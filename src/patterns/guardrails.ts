@@ -294,6 +294,7 @@ export const guardrails: PatternDefinition = {
       { id: "aiAgents", note: "The more an agent can do on its own, the more it needs these layers." },
       { id: "prompts", note: "Clear roles and marked data are the first layer, but only the first." },
       { id: "rateLimiter", note: "Limits per user also slow down an attacker who tries a thousand wordings." },
+      { id: "agentSafety", note: "The other half: small keys, a closed box, and limits for what an agent may do." },
     ],
   },
   interview: {

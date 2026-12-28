@@ -30,6 +30,8 @@ export type Category =
   // AI: how models work, and what to build with them
   | "languageModels"
   | "aiApps"
+  | "agents"
+  | "aiProduction"
   // Infra: containers, Kubernetes, the cloud, releases and monitoring
   | "containers"
   | "orchestration"

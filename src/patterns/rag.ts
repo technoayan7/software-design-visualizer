@@ -281,6 +281,7 @@ export const rag: PatternDefinition = {
       { id: "vectorDb", note: "Finds the closest chunks quickly, even among millions." },
       { id: "embeddings", note: "Turns questions and chunks into numbers that can be compared by meaning." },
       { id: "prompts", note: "The last step is a prompt: sources, question and a clear rule." },
+      { id: "hybridSearch", note: "What to add when the right page isn't found: a search by word, and a reranker." },
     ],
   },
   interview: {
