@@ -1,9 +1,10 @@
 import { useEffect, type ReactNode } from "react";
-import { SITE_NAME, drawUrl, mockUrl, practiceUrl } from "../../lib/site";
+import { VIEW_INFO } from "../../lib/pages";
+import { drawUrl, mockUrl, practiceUrl } from "../../lib/site";
 import { SiteHeader } from "../layout/SiteHeader";
 
 const WAYS = [
-  { id: "questions", label: "Questions", href: practiceUrl() },
+  { id: "practice", label: "Questions", href: practiceUrl() },
   { id: "mock", label: "Mock interview", href: mockUrl() },
   { id: "draw", label: "Draw it", href: drawUrl() },
 ] as const;
@@ -11,8 +12,8 @@ const WAYS = [
 /** Header, tabs and title shared by the three ways to practise. */
 export function PracticePage({ way, title, intro, wide, children }: { way: (typeof WAYS)[number]["id"]; title: string; intro: string; wide?: boolean; children: ReactNode }) {
   useEffect(() => {
-    document.title = `${title} · ${SITE_NAME}`;
-  }, [title]);
+    document.title = VIEW_INFO[way].title;
+  }, [way]);
   return (
     <div className="min-h-full bg-[var(--canvas)] text-zinc-300">
       <SiteHeader view="practice" />

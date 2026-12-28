@@ -34,7 +34,8 @@ describe("pages", () => {
     for (const key of ["path", "title", "description"] as const) expect(new Set(ALL_PAGES.map((p) => p[key])).size).toBe(ALL_PAGES.length);
     for (const p of ALL_PAGES) {
       expect(p.description.length, p.path).toBeGreaterThan(80);
-      expect(p.description.length, p.path).toBeLessThanOrEqual(170);
+      expect(p.description.length, p.path).toBeLessThanOrEqual(160);
+      expect(p.title.split(" · ")[0].length, p.path).toBeLessThanOrEqual(60);
     }
   });
 

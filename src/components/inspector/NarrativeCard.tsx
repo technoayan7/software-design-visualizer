@@ -6,6 +6,7 @@ import { lessonInfo } from "../../patterns/catalog";
 import { SPRING, withAlpha } from "../../lib/theme";
 import { canDraw } from "../../lib/draw";
 import { canMock } from "../../lib/mock";
+import { lessonLinkProps } from "../../lib/links";
 import { drawUrl, mapUrl, mockUrl, zoomUrl } from "../../lib/site";
 import { splitTerms } from "../../lib/glossary";
 import { LEVELS, type FollowUp, type HeapKind, type InterviewCard, type LessonInfo, type Level, type Metric, type PatternGuide, type PatternId, type SimStep, type Track } from "../../patterns/types";
@@ -208,11 +209,10 @@ function GuideView({ lesson, guide, accent, onSelectPattern }: { lesson: Pattern
             const target = lessonInfo(r.id);
             const { color } = CATEGORY_META[target.category];
             return (
-              <button
+              <a
                 key={r.id}
-                type="button"
+                {...lessonLinkProps(r.id, onSelectPattern)}
                 aria-label={`Open ${target.name}: ${r.note.replace(/[`*]/g, "")}`}
-                onClick={() => onSelectPattern?.(r.id)}
                 className="group flex w-full items-start gap-2.5 rounded-xl border border-zinc-800 px-3 py-2 text-left transition-colors hover:border-zinc-700 hover:bg-zinc-900"
               >
                 <span className="mt-1.5 size-1.5 shrink-0 rounded-full" style={{ background: color }} />
@@ -223,7 +223,7 @@ function GuideView({ lesson, guide, accent, onSelectPattern }: { lesson: Pattern
                   </span>
                   <span className="block text-[13px] leading-snug text-zinc-400">{rich(r.note, accent)}</span>
                 </span>
-              </button>
+              </a>
             );
           })}
         </div>
@@ -309,9 +309,8 @@ export function NarrativeCard({ lesson, step, index, total, accent, anti, fill, 
         </AnimatePresence>
 
         {next && (
-          <button
-            type="button"
-            onClick={() => onSelectPattern?.(next.lesson.id)}
+          <a
+            {...lessonLinkProps(next.lesson.id, onSelectPattern)}
             className="group flex w-full items-center gap-3 rounded-xl border border-emerald-500/60 bg-emerald-500/10 px-3 py-2.5 text-left transition-colors hover:border-emerald-400"
           >
             <CircleCheck size={18} className="shrink-0 text-emerald-400 light:text-emerald-600" aria-hidden />
@@ -320,7 +319,7 @@ export function NarrativeCard({ lesson, step, index, total, accent, anti, fill, 
               <span className="block text-[13px] text-zinc-400">From your path: {next.path}</span>
             </span>
             <ArrowRight size={16} className="shrink-0 text-zinc-400 transition-transform group-hover:translate-x-1" aria-hidden />
-          </button>
+          </a>
         )}
 
         {step.metrics && step.metrics.length > 0 && <MetricTiles metrics={step.metrics} accent={accent} />}

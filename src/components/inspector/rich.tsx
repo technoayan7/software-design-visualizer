@@ -1,11 +1,12 @@
 import { Fragment, type ReactNode } from "react";
 import { splitTerms, type GlossaryEntry } from "../../lib/glossary";
+import { MARKS } from "../../lib/marks";
 import { withAlpha } from "../../lib/theme";
 import { Term } from "./Term";
 
 /** Renders `inline code`, **bold** and *emphasis* inside narrative strings. */
 export function rich(text: string, accent: string, plain: (text: string) => ReactNode = (t) => t): ReactNode {
-  return text.split(/(`[^`]+`|\*\*(?:`[^`]+`|[^*`])+\*\*|\*[^*\s][^*]*\*)/g).map((part, i) => {
+  return text.split(MARKS).map((part, i) => {
     if (part.startsWith("`") && part.endsWith("`")) {
       return (
         <code

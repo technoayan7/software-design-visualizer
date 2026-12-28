@@ -143,6 +143,8 @@ src/
   components/roadmap/  software cycle, study steps and the learning-path graph
   components/practice/ interview questions, mock interview, draw and defend a design
   components/layout/   top bar, pattern drawer, mini previews
+  lib/pages.ts         every page's address, title and description
+  lib/pageHtml.ts      what search engines read: each page's text, links and facts, written into its HTML by the build
   journey/             the stories of the two journeys: chapters, when each light moves, and the example files
   zoom/                what you see when you zoom into the payment system
   hooks/               playback, Web Audio pulse, keyboard, URL state, recorder, media query, snippets

@@ -20,40 +20,50 @@ export type View = (typeof VIEWS)[number];
 const info = (path: string, title: string, description: string): PageInfo => ({ path, title: `${title} · ${SITE_NAME}`, description, image: "/og.jpg" });
 
 export const VIEW_INFO: Record<View, PageInfo> = {
-  home: { path: "/", title: `${SITE_NAME}: animated design patterns and system design`, description: SITE_DESCRIPTION, image: "/og.jpg" },
-  journeys: info(journeysUrl(), "Journeys", "Follow one thing from start to end: a food order, a question to an AI, a code change, a payment. Animated, in simple words, nothing to read first."),
-  lessons: info(lessonsUrl(), "All lessons", `All ${LESSONS.length} animated lessons in one list: software design, system design, AI and infrastructure. With a few good ones to start with, and a map of them all.`),
-  courses: info(coursesUrl(), "Courses", "Eleven short courses for work: AI engineering, Go, Java and Spring Boot, Kafka, MySQL, Redis, Docker, Kubernetes, AWS, Prometheus and Grafana."),
-  foodOrder: info(foodOrderUrl(), "What happens when you order food", "Follow one food order from your phone to the kitchen and back. An animated journey through a gateway, copies of a service, a database and a queue, in simple words."),
+  home: { path: "/", title: `${SITE_NAME}: design patterns & system design`, description: SITE_DESCRIPTION, image: "/og.jpg" },
+  journeys: info(journeysUrl(), "Journeys: how software works, end to end", "Follow one thing from start to end: a food order, a question to an AI, a code change, a payment. Animated, in simple words, nothing to read first."),
+  lessons: info(lessonsUrl(), "All lessons on design patterns, system design and AI", `All ${LESSONS.length} animated lessons in one list: software design, system design, AI and infrastructure. With a few good ones to start with, and a map of them all.`),
+  courses: info(coursesUrl(), "Short courses for software engineers", "Eleven short courses for work: AI engineering, Go, Java and Spring Boot, Kafka, MySQL, Redis, Docker, Kubernetes, AWS, Prometheus and Grafana."),
+  foodOrder: info(foodOrderUrl(), "What happens when you order food", "Follow one food order from your phone to the kitchen and back. An animated journey through a gateway, a service, a database and a queue, in simple words."),
   production: info(productionUrl(), "How real software runs", "From a code change to a customer's answer: Docker, Helm, Kubernetes, secrets, gateways, canary releases and monitoring. One animated journey, in simple words."),
   aiAssistant: info(aiAssistantUrl(), "How an AI assistant works", "One question to a shop's AI, followed step by step: tokens, search, tools, an agent that asks first, guardrails, costs and tests. Animated, in simple words."),
   zoom: info(zoomUrl(), "Zoom into a payment system", "Fly from a whole payment system into one service, then into the design pattern inside it, and down to the code. Animated, in simple words."),
   map: info(mapUrl(), "Map of software design", "All lessons as one living map: see how design patterns, system design, AI and the cloud fit together. Lessons light up as you learn them."),
-  roadmap: info(roadmapUrl(), "Roadmap", "Learning paths for your first job, for mid-level, senior and staff interviews, for Kubernetes and the cloud, and for AI. Each one lists what to learn, in order."),
-  practice: info(practiceUrl(), "Interview practice", "Software design interview questions with short answers, for beginners, experienced engineers and senior or staff engineers. Missed questions come back later."),
-  mock: info(mockUrl(), "Mock interview", "Practise a system design or low-level design interview: one question, 45 minutes and six timed parts. Then compare your notes with a worked answer."),
-  draw: info(drawUrl(), "Draw it, then defend it", "Draw a system from memory. Then watch it run, see it break, and answer the question every interviewer asks: what happens now?"),
+  roadmap: info(roadmapUrl(), "System design and interview roadmap", "Learning paths for your first job, for mid-level, senior and staff interviews, for Kubernetes and the cloud, and for AI. Each one lists what to learn, in order."),
+  practice: info(practiceUrl(), "Software design interview questions and answers", "Software design interview questions with short answers, for beginners, experienced engineers and senior or staff engineers. Missed questions come back later."),
+  mock: info(mockUrl(), "Mock system design interview", "Practise a system design or low-level design interview: one question, 45 minutes and six timed parts. Then compare your notes with a worked answer."),
+  draw: info(drawUrl(), "Draw a system design, then defend it", "Draw a system from memory. Then watch it run, see it break, and answer the question every interviewer asks: what happens now?"),
+};
+
+/** For lessons that some people look for by the long name. */
+const LONG_NAMES: Partial<Record<PatternId, string>> = {
+  rag: "RAG (Retrieval-Augmented Generation)",
+  mcp: "MCP (Model Context Protocol)",
+  cdn: "CDN (Content Delivery Network)",
 };
 
 const PATTERN_GROUPS = ["creational", "structural", "behavioral"];
 /** "Observer" alone could be anything, so say that it's a design pattern. */
-const fullName = ({ name, category }: LessonInfo) => (PATTERN_GROUPS.includes(category) ? `${name} design pattern` : name);
+const fullName = ({ id, name, category }: LessonInfo) => LONG_NAMES[id] ?? (PATTERN_GROUPS.includes(category) ? `${name} design pattern` : name);
 
 const KIND = {
-  lld: "An animated software design lesson, with runnable code in five languages and interview questions.",
-  hld: "An animated system design lesson, with failures you can cause, runnable code and interview questions.",
-  ai: "An animated lesson on AI systems, with the theory in simple words and interview questions.",
-  infra: "An animated infrastructure lesson, with real config files and interview questions.",
+  lld: { title: "Animated guide with code", text: "Animated diagrams, code in five languages, and interview questions with answers." },
+  hld: { title: "Animated system design guide", text: "Animated diagrams, failures you can cause, and interview questions with answers." },
+  ai: { title: "Animated AI guide", text: "Animated diagrams, the theory in simple words, and interview questions with answers." },
+  infra: { title: "Animated DevOps guide", text: "Animated diagrams, real config files, and interview questions with answers." },
 } as const;
 
-export const lessonTitle = (lesson: LessonInfo) => `${fullName(lesson)} · ${SITE_NAME}`;
+const kindOf = ({ category }: LessonInfo) => KIND[CATEGORY_META[category].track];
+
+/** The site's name isn't in it: there is no room, and search engines show it above the title. */
+export const lessonTitle = (lesson: LessonInfo) => `${fullName(lesson)} · ${kindOf(lesson).title}`;
 
 export function lessonPage(id: PatternId): PageInfo {
   const lesson = lessonInfo(id);
   return {
     path: lessonUrl(id),
     title: lessonTitle(lesson),
-    description: `${lesson.tagline}. ${KIND[CATEGORY_META[lesson.category].track]}`,
+    description: `${lesson.tagline}. ${kindOf(lesson).text}`,
     image: `/og/${slugOf(id)}.jpg`,
   };
 }

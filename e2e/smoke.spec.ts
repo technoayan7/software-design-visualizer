@@ -71,7 +71,7 @@ test("lessons page: lists every lesson, opens one and comes back", async ({ page
 
   await page.getByRole("link", { name: /^Load Balancer/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Load Balancer", exact: true })).toBeVisible();
-  await expect(page).toHaveTitle("Load Balancer · Software Design Visualizer");
+  await expect(page).toHaveTitle("Load Balancer · Animated system design guide");
   await page.goBack();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("All 110 lessons");
   expect(errors).toEqual([]);
@@ -242,7 +242,7 @@ test("guide tab lists use/avoid and links to related patterns", async ({ page })
   await page.getByRole("tab", { name: "When to use" }).click();
   await expect(page.getByText("Use it when")).toBeVisible();
   await expect(page.getByText("Avoid it when")).toBeVisible();
-  await page.getByRole("button", { name: /^Open Command/ }).click();
+  await page.getByRole("link", { name: /^Open Command/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Command", exact: true })).toBeVisible();
 });
 
@@ -292,7 +292,7 @@ test("case studies: listed under HLD, scale up from the naive design and link to
   for (let i = 1; i < total; i++) await page.keyboard.press("ArrowRight");
   await expect(page.getByRole("heading", { name: /Design complete: Design a News Feed/ })).toBeVisible();
   await page.getByRole("tab", { name: "When to use" }).click();
-  await page.getByRole("button", { name: /^Open Queue vs Pub/ }).click();
+  await page.getByRole("link", { name: /^Open Queue vs Pub/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: /^Queue vs Pub/ })).toBeVisible();
 });
 
