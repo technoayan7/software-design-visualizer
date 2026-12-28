@@ -56,3 +56,11 @@ test("an unknown address says so, and leads back", async ({ page }) => {
   await page.getByRole("link", { name: "See all lessons" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("All 110 lessons");
 });
+
+test("the home page leads to who makes the site", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("contentinfo").getByRole("link", { name: "Ayan Ahmad" }).click();
+  await expect(page).toHaveURL(/\/about$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Hi, I'm Ayan Ahmad");
+  await expect(page.getByRole("link", { name: "Star it on GitHub" })).toBeVisible();
+});

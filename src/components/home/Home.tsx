@@ -3,7 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { COURSES } from "../../courses/catalog";
 import { PATHS, getPath, lessonsOf, nextLesson } from "../../lib/paths";
 import { useProgress } from "../../lib/progress";
-import { REPO_URL, courseUrl, coursesUrl, drawUrl, foodOrderUrl, journeysUrl, lessonUrl, lessonsUrl, mockUrl, practiceUrl, roadmapUrl } from "../../lib/site";
+import { courseUrl, coursesUrl, drawUrl, foodOrderUrl, journeysUrl, lessonUrl, lessonsUrl, mockUrl, practiceUrl, roadmapUrl } from "../../lib/site";
 import { TRACK_META } from "../../lib/theme";
 import { lessonsIn } from "../../lib/tracks";
 import { loadLesson } from "../../patterns";
@@ -11,6 +11,7 @@ import { LESSONS, lessonInfo } from "../../patterns/catalog";
 import { TRACKS } from "../../patterns/types";
 import { JOURNEY_CARDS } from "../journey/journeyCards";
 import { PictureCard } from "../layout/PictureCard";
+import { SiteFooter } from "../layout/SiteFooter";
 import { SiteHeader } from "../layout/SiteHeader";
 import { PRIMARY, SECONDARY } from "../layout/buttons";
 
@@ -188,18 +189,7 @@ export function Home() {
         </section>
       </main>
 
-      <footer className="border-t border-zinc-800">
-        <p className="mx-auto max-w-[1240px] px-5 py-8 text-[14px] text-zinc-400 sm:px-8">
-          Free and open source under the MIT license.{" "}
-          <a href={`${REPO_URL}/blob/main/CONTRIBUTING.md`} className="text-zinc-200 underline underline-offset-4 hover:text-zinc-50">
-            Add a lesson
-          </a>{" "}
-          or see the code on{" "}
-          <a href={REPO_URL} className="text-zinc-200 underline underline-offset-4 hover:text-zinc-50">
-            GitHub
-          </a>
-        </p>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

@@ -1,6 +1,6 @@
-import { BookOpen, Map as MapIcon, MessageSquareQuote, Route, Shapes, Workflow } from "lucide-react";
+import { BookOpen, Map as MapIcon, MessageSquareQuote, Route, Shapes, Sparkles, Workflow } from "lucide-react";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
-import { SITE_NAME, coursesUrl, journeysUrl, lessonsUrl, practiceUrl, roadmapUrl } from "../../lib/site";
+import { SITE_NAME, aboutUrl, coursesUrl, journeysUrl, lessonsUrl, practiceUrl, roadmapUrl } from "../../lib/site";
 import { useTheme } from "../../lib/themeMode";
 import { MoreMenu } from "./MoreMenu";
 import { SearchButton } from "./SearchButton";
@@ -13,6 +13,7 @@ const LINKS = [
   { view: "courses", label: "Courses", href: coursesUrl(), icon: BookOpen, phone: false },
   { view: "roadmap", label: "Roadmap", href: roadmapUrl(), icon: MapIcon, phone: false },
   { view: "practice", label: "Practice", href: practiceUrl(), icon: MessageSquareQuote, phone: false },
+  { view: "about", label: "About", href: aboutUrl(), icon: Sparkles, phone: false },
 ] as const;
 
 /** Top of every page that isn't a lesson. */
@@ -34,7 +35,7 @@ export function SiteHeader({ view, full }: { view?: (typeof LINKS)[number]["view
             aria-current={view === id ? "page" : undefined}
             className={`flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-[14px] sm:px-3 ${phone ? "" : "max-sm:hidden"} ${view === id ? "font-semibold text-zinc-50" : "text-zinc-300 hover:text-zinc-50"}`}
           >
-            <Icon size={15} aria-hidden className="max-lg:hidden" />
+            <Icon size={15} aria-hidden className="max-xl:hidden" />
             {label}
           </a>
         ))}

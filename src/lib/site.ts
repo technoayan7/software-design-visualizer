@@ -21,4 +21,5 @@ export const mapUrl = (lesson?: string) => (lesson ? `/map?at=${slugOf(lesson)}`
 export const journeysUrl = () => "/journeys";
 export const lessonsUrl = (track?: string) => `/lessons${track ? `#${track}` : ""}`;
 export const coursesUrl = () => "/courses";
+export const aboutUrl = (support = false) => `/about${support ? "#support" : ""}`;
 export const courseUrl = (course: string, topic?: string) => `/courses/${course}${topic ? `#${topic}` : ""}`;

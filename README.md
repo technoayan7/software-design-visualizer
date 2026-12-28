@@ -79,6 +79,7 @@ Each pattern tells an everyday story — coffee add-ons for Decorator, a travel 
 - **Zoom** (`/zoom`): fly from a whole payment system into one box, see the pattern inside it, then fly on into its code. The camera moves; nothing is 3D. The content lives in `src/zoom/`.
 - **Map** (`/map`): all lessons as one graph on five levels, from whole systems down to machines. A lesson lights up when you finish it and fades over 7, 30, then 90 days; playing it again or knowing one of its interview questions lights it up again. Pick a goal, and its path glows.
 - **Roadmap** (`/roadmap`): how software gets made as an animated loop, how to study a lesson, six learning paths drawn as a graph from the first lesson to the interview, and what to do on interview day.
+- **About** (`/about`): who makes the site, and how to support it. Hold a light to charge it: it doubles from mark to mark (`src/lib/charge.ts`), flies into the sky (`src/components/about/sky.ts`) and becomes the QR code to pay with. Ways to pay (UPI, GitHub Sponsors, Buy Me a Coffee) and the names of supporters are in `src/lib/support.ts`; a way that isn't filled in is not shown.
 - **Interview practice** (`/practice`): random questions for your level. Answer out loud and compare. Your answers are saved: missed questions come back the next day, the others after 7, 30 and 90 days.
 - **Mock interview** (`/mock-interview`): one case study in 45 minutes, in six timed parts. Write notes on the way, and compare them with the lesson at the end.
 - **Draw it, then defend it** (`/draw`): pick the boxes and join them with lines. Then your drawing runs, step by step, and stops where a line is missing. Whole systems get three bad days each ("the SMS company goes down. What happens now?"), and what you drew decides if your design survives. The questions live in `src/patterns/challenges.ts`.
@@ -136,6 +137,7 @@ src/
   components/night/    what every diagram shares: the night window, star dust, the light with a tail, the working icon
   components/inspector code panel, tokenizer, theory panel, narrative & heap card
   components/home/     landing page
+  components/about/    who makes the site, and ways to support it
   components/lessons/  the page that lists all lessons
   components/journey/  the two journeys: the player, the stage and camera they share, and their scenes
   components/zoom/     the zoom page: camera flights between a system, a room and its code

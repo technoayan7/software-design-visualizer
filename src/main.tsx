@@ -38,6 +38,7 @@ const PAGES: Record<View, ComponentType> = {
   practice: lazy(() => import("./components/practice/Practice")),
   draw: lazy(() => import("./components/practice/DrawIt")),
   mock: lazy(() => import("./components/practice/MockInterview")),
+  about: lazy(() => import("./components/about/About")),
 };
 
 const moved = movedTo(window.location.search, window.location.hash);

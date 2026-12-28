@@ -2,7 +2,7 @@ import { COURSES, courseInfo, topicsOf } from "../courses/catalog.ts";
 import type { CourseInfo } from "../courses/types.ts";
 import { LESSONS, isPatternId, lessonInfo } from "../patterns/catalog.ts";
 import type { LessonInfo, PatternId } from "../patterns/types.ts";
-import { SITE_DESCRIPTION, SITE_NAME, aiAssistantUrl, courseUrl, coursesUrl, drawUrl, foodOrderUrl, idOf, journeysUrl, lessonUrl, lessonsUrl, mapUrl, mockUrl, practiceUrl, productionUrl, roadmapUrl, slugOf, zoomUrl } from "./site.ts";
+import { SITE_DESCRIPTION, SITE_NAME, aboutUrl, aiAssistantUrl, courseUrl, coursesUrl, drawUrl, foodOrderUrl, idOf, journeysUrl, lessonUrl, lessonsUrl, mapUrl, mockUrl, practiceUrl, productionUrl, roadmapUrl, slugOf, zoomUrl } from "./site.ts";
 import { CATEGORY_META } from "./theme.ts";
 
 /** What search engines and link previews show for a page. */
@@ -14,7 +14,7 @@ export interface PageInfo {
   image: string;
 }
 
-export const VIEWS = ["home", "journeys", "lessons", "courses", "foodOrder", "production", "aiAssistant", "zoom", "map", "roadmap", "practice", "mock", "draw"] as const;
+export const VIEWS = ["home", "journeys", "lessons", "courses", "foodOrder", "production", "aiAssistant", "zoom", "map", "roadmap", "practice", "mock", "draw", "about"] as const;
 export type View = (typeof VIEWS)[number];
 
 const info = (path: string, title: string, description: string): PageInfo => ({ path, title: `${title} · ${SITE_NAME}`, description, image: "/og.jpg" });
@@ -33,6 +33,7 @@ export const VIEW_INFO: Record<View, PageInfo> = {
   practice: info(practiceUrl(), "Software design interview questions and answers", "Software design interview questions with short answers, for beginners, experienced engineers and senior or staff engineers. Missed questions come back later."),
   mock: info(mockUrl(), "Mock system design interview", "Practise a system design or low-level design interview: one question, 45 minutes and six timed parts. Then compare your notes with a worked answer."),
   draw: info(drawUrl(), "Draw a system design, then defend it", "Draw a system from memory. Then watch it run, see it break, and answer the question every interviewer asks: what happens now?"),
+  about: info(aboutUrl(), "About this site and who makes it", "Who makes Software Design Visualizer, and why every lesson is free. If a lesson helped you, here is how you can help to keep the site online."),
 };
 
 /** For lessons that some people look for by the long name. */
