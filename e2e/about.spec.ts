@@ -1,8 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
 test.use({ timezoneId: "Asia/Kolkata" });
-test.beforeEach(({ page }) => page.route("https://fonts.googleapis.com/**", (route) => route.fulfill({ contentType: "text/css", body: "" })));
-
 const light = (page: Page) => page.getByRole("button", { name: "Hold to charge your star" });
 const code = (page: Page) => page.getByRole("img", { name: /^QR code to pay/ });
 const amount = (page: Page) => page.getByRole("spinbutton", { name: "Amount" });

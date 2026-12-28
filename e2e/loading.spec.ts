@@ -1,8 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { LESSONS } from "../src/patterns/catalog";
 
-test.beforeEach(({ page }) => page.route("https://fonts.googleapis.com/**", (route) => route.fulfill({ contentType: "text/css", body: "" })));
-
 const IDS = new Set<string>(LESSONS.map((l) => l.id));
 const lessonFile = (id: string) => new RegExp(`/src/patterns/${id}\\.ts`);
 const heading = (page: Page) => page.getByRole("heading", { level: 1 });

@@ -1,7 +1,5 @@
 import { expect, test } from "@playwright/test";
 
-test.beforeEach(({ page }) => page.route("https://fonts.googleapis.com/**", (route) => route.fulfill({ contentType: "text/css", body: "" })));
-
 test("a page's title, description and picture are in its HTML, before any script runs", async ({ request }) => {
   const html = async (path: string) => (await request.get(path, { headers: { accept: "text/html" } })).text();
   const lesson = await html("/lessons/url-shortener");

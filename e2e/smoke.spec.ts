@@ -10,9 +10,6 @@ function trackErrors(page: Page): string[] {
   return errors;
 }
 
-// Tests shouldn't depend on Google being reachable; the page falls back to system fonts.
-test.beforeEach(({ page }) => page.route("https://fonts.googleapis.com/**", (route) => route.fulfill({ contentType: "text/css", body: "" })));
-
 /** Opens a lesson and waits for its player, which loads separately, so key presses aren't missed. */
 async function openLesson(page: Page, url: string) {
   await page.goto(url);
@@ -140,8 +137,8 @@ test("landing page: still works when the playing lesson can't be loaded", async 
 });
 
 test("pages open even when the web fonts never arrive", async ({ page }) => {
-  await page.route("https://fonts.googleapis.com/**", () => {}); // never answered
-  await page.goto("/", { timeout: 10_000 });
+  await page.route(/\.woff2/, () => {}); // never answered
+  await page.goto("/", { waitUntil: "commit" });
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Watch software design work");
 });
 

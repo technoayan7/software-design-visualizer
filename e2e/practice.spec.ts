@@ -5,7 +5,6 @@ test.beforeEach(async ({ page }) => {
   errors.length = 0;
   page.on("pageerror", (err) => errors.push(err.message));
   page.on("console", (msg) => ["error", "warning"].includes(msg.type()) && errors.push(msg.text()));
-  await page.route("https://fonts.googleapis.com/**", (route) => route.fulfill({ contentType: "text/css", body: "" }));
 });
 test.afterEach(() => expect(errors).toEqual([]));
 

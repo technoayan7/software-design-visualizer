@@ -2,8 +2,6 @@ import { expect, test, type Page } from "@playwright/test";
 import { PATHS, getPath, lessonsOf } from "../src/lib/paths";
 import { lessonInfo } from "../src/patterns/catalog";
 
-test.beforeEach(({ page }) => page.route("https://fonts.googleapis.com/**", (route) => route.fulfill({ contentType: "text/css", body: "" })));
-
 const heading = (page: Page) => page.getByRole("heading", { level: 1 });
 const search = (page: Page) => page.getByRole("dialog", { name: "Search lessons" });
 

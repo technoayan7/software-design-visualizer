@@ -5,8 +5,6 @@ import { LESSONS } from "../src/patterns/catalog";
 import { urlShortener } from "../src/patterns/urlShortener";
 import { paymentWorld } from "../src/zoom/payment";
 
-test.beforeEach(({ page }) => page.route("https://fonts.googleapis.com/**", (route) => route.fulfill({ contentType: "text/css", body: "" })));
-
 const heading = (page: Page) => page.getByRole("heading", { level: 1 });
 const trackErrors = (page: Page) => {
   const errors: string[] = [];

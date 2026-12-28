@@ -14,6 +14,7 @@ import { PictureCard } from "../layout/PictureCard";
 import { SiteFooter } from "../layout/SiteFooter";
 import { SiteHeader } from "../layout/SiteHeader";
 import { PRIMARY, SECONDARY } from "../layout/buttons";
+import { SaveOffline } from "../offline/SaveOffline";
 
 /** The playing lesson needs the diagram library, so it arrives after the page itself. Without it, the rest of the page still works. */
 const LiveLesson = lazy(async () => {
@@ -187,6 +188,8 @@ export function Home() {
             </Shelf>
           </ul>
         </section>
+
+        <SaveOffline />
       </main>
 
       <SiteFooter />
