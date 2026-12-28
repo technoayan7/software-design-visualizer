@@ -133,7 +133,7 @@ test("practice: shows the answer when asked, and counts what you knew", async ({
   await expect(page.getByText(/answered/)).toHaveCount(0);
 });
 
-for (const url of ["/", "/journeys", "/lessons", "/roadmap?path=all", "/practice", "/mock-interview", "/draw?lesson=paymentSystem", "/journeys/food-order", "/journeys/production", "/journeys/production#gateway", "/journeys/ai-assistant", "/journeys/ai-assistant?part=whole", "/journeys/ai-assistant#search", "/zoom", "/map", "/map?at=saga", "/courses", "/courses/ai-engineering", "/courses/redis"]) {
+for (const url of ["/", "/journeys", "/lessons", "/roadmap?path=all", "/practice", "/mock-interview", "/draw?lesson=paymentSystem", "/journeys/food-order", "/journeys/production", "/journeys/production#gateway", "/journeys/ai-assistant", "/journeys/ai-assistant?part=whole", "/journeys/ai-assistant#search", "/zoom", "/map", "/map?at=saga", "/courses", "/courses/ai-engineering", "/courses/redis", "/about"]) {
   test(`fits on a small phone: ${url}`, async ({ page }) => {
     await page.setViewportSize({ width: 340, height: 700 });
     await page.goto(url);

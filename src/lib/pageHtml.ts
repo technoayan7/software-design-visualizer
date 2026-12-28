@@ -10,6 +10,7 @@ import { TRACKS, type PatternId } from "../patterns/types";
 import { MARKS } from "./marks";
 import { ALL_PAGES, VIEWS, VIEW_INFO, coursePage, lessonPage, pageAt, type PageInfo, type View } from "./pages";
 import { PATHS } from "./paths";
+import { ABOUT, AUTHOR, PERKS, canSupport } from "./support";
 import { SITE_NAME, courseUrl, coursesUrl, lessonUrl, lessonsUrl } from "./site";
 import { TRACK_META } from "./theme";
 import { lessonsIn } from "./tracks";
@@ -187,12 +188,16 @@ const partsText = (parts: Part[], guide: JourneyGuide) =>
     )
     .join("\n");
 
+/** Only what the page itself shows: the part about tips needs a way to give one. */
+const aboutText = () => lines(el("h2", AUTHOR), ...ABOUT.map((text) => el("p", text)), canSupport && lines(el("h2", "Buy me a coffee"), list(PERKS.map((p) => `${el("strong", p.title)}. ${rich(p.text)}`))));
+
 /** What is on a page that is neither a lesson nor a course, under its name and description. */
 const VIEW_TEXT: Partial<Record<View, () => string | Promise<string>>> = {
   home: () => lines(el("h2", "Journeys"), list((["foodOrder", "aiAssistant", "production", "zoom"] as const).map(pageLink)), el("h2", "Courses"), courseList(), lessonLists()),
   journeys: () => list((["foodOrder", "aiAssistant", "production", "zoom"] as const).map(pageLink)),
   lessons: lessonLists,
   courses: courseList,
+  about: aboutText,
   foodOrder: async () => chapterList((await import("../journey/foodOrder")).chaptersOf(false)),
   production: async () => partsText((await import("../journey/production")).PARTS, (await import("../journey/productionGuide")).GUIDE),
   aiAssistant: async () => partsText((await import("../journey/ai")).PARTS, (await import("../journey/aiGuide")).GUIDE),
