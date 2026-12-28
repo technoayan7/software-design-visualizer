@@ -309,7 +309,6 @@ function buildAnti(): SimStep[] {
     title: "“Let's train it on our rules”",
     narrative: "The team turns all shop rules into training examples and fine-tunes the model. A few days and **$200** later, it knows: returns within 30 days.",
     insight: "It sounds logical: we want it to know our rules, so we teach it.",
-    code: "bake",
     active: ["rules", "course", "model"],
     packet: { edge: "rules-course", label: "all rules" },
     traffic: [{ edge: "course-model", label: "training", delay: 0.6 }],
@@ -320,7 +319,6 @@ function buildAnti(): SimStep[] {
     title: "Monday: it works",
     narrative: "Customers ask, and the bot answers *30 days*. Everybody is happy.",
     insight: "Nobody asks how it could name its source. It can't: the rule is somewhere in billions of numbers.",
-    code: "answer",
     active: ["customer", "bot", "model"],
     packet: { edge: "customer-bot", label: "returns?" },
     traffic: [{ edge: "bot-model", label: "30 days", tone: "success", reverse: true, delay: 0.5 }, { edge: "customer-bot", label: "30 days", tone: "success", reverse: true, delay: 0.9 }],
@@ -333,7 +331,6 @@ function buildAnti(): SimStep[] {
     title: "Tuesday: the rule changes",
     narrative: "The shop now gives only **14 days**. The model was trained last week, so it still says 30, just as sure as before.",
     insight: "Training is a photo of one day. The model has no idea that the world moved on.",
-    code: "change",
     active: ["rules", "bot", "customer", "model"],
     packet: { edge: "customer-bot", label: "returns?" },
     traffic: [{ edge: "bot-model", label: "30 days", tone: "danger", reverse: true, delay: 0.5 }, { edge: "customer-bot", label: "30 days", tone: "danger", reverse: true, delay: 0.9 }],
@@ -346,7 +343,6 @@ function buildAnti(): SimStep[] {
     title: "Train again. And again",
     narrative: "Prices and rules change every week, so the team trains every week: 10 more runs, **$2,200** in total. Each one has to be prepared and tested.",
     insight: "The work never ends, because the rules change faster than the training.",
-    code: "again",
     active: ["rules", "course", "model"],
     packet: { edge: "rules-course", label: "new rules", tone: "danger" },
     traffic: [0.25, 0.5, 0.75].map((delay) => ({ edge: "course-model", label: "again", tone: "danger" as const, delay })),
@@ -358,7 +354,6 @@ function buildAnti(): SimStep[] {
     title: "Still wrong the next morning",
     narrative: "For the holidays it's 40 days, since this morning. The bot tells everyone *24 days*. Customers throw away their right to return, and complain.",
     insight: "Train a model for **how** it answers. Give it the facts at the moment it answers.",
-    code: "lost",
     active: ["customer", "bot", "rules"],
     packet: { edge: "customer-bot", label: "24 days", tone: "danger", reverse: true },
   });
@@ -385,7 +380,16 @@ export const fineTuning: PatternDefinition = {
   defaultConfig: { need: "style", messy: false, small: false },
   build,
   layout: "auto",
-  snippets: () => import("./snippets/fineTuning"),
+  theory: {
+    picture: "Like helping a new colleague: write a better note, hand over the handbook, or book a training course.",
+    ideas: [
+      { name: "Better prompt", what: "The better note. It takes hours, not weeks, so try it first. Often it's enough.", on: ["note", "enough"] },
+      { name: "RAG, for knowledge", what: "The handbook: the right page is looked up before each answer. Change the page, and the next answer is up to date.", on: ["knowledge", "shelf", "lookup", "edit"] },
+      { name: "Fine-tuning, for habits", what: "The course: more training on a few hundred good examples, for a tone or form the model keeps missing. It copies their mistakes too.", on: ["habit", "collect", "messy", "small"] },
+      { name: "LoRA", what: "You train a small add-on instead of the whole model. That's cheaper, and you can take it off again.", on: ["train", "ship"] },
+      { name: "Same test, before and after", what: "Ask the same questions each time. Without that, you can't know if a change helped.", on: ["measure", "retest"] },
+    ],
+  },
   anti: { title: "Train the facts into the model", build: buildAnti },
   guide: {
     useWhen: [

@@ -2,9 +2,9 @@ import { useEffect, useState } from "react";
 import { loadSnippets } from "../patterns";
 import type { PatternDefinition, PatternSnippets } from "../patterns/types";
 
-/** Lazily loads a pattern's code listings: `null` while they are on their way, `"failed"` if they never arrived. */
+/** Lazily loads a pattern's code listings: `null` while they are on their way (or if it has none), `"failed"` if they never arrived. */
 export function useSnippets(pattern: PatternDefinition): PatternSnippets | "failed" | null {
-  const [loaded, setLoaded] = useState<{ id: string; snippets: PatternSnippets | "failed" } | null>(null);
+  const [loaded, setLoaded] = useState<{ id: string; snippets: PatternSnippets | "failed" | null } | null>(null);
   useEffect(() => {
     let live = true;
     loadSnippets(pattern).then(

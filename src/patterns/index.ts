@@ -131,7 +131,8 @@ const lessons = new Map<PatternId, Promise<PatternDefinition>>();
 export const loadLesson = (id: PatternId) => loadOnce(lessons, id, LOADERS[id]);
 
 const snippets = new Map<PatternId, Promise<PatternSnippets>>();
-export const loadSnippets = (pattern: PatternDefinition) => loadOnce(snippets, pattern.id, () => pattern.snippets().then((m) => m.default));
+/** The code of a lesson, or `null` for a lesson that has theory instead. */
+export const loadSnippets = async ({ id, snippets: load }: PatternDefinition): Promise<PatternSnippets | null> => (load ? loadOnce(snippets, id, () => load().then((m) => m.default)) : null);
 
 /** Runs the scene builder and, for `layout: "auto"` patterns, the dagre pass. */
 export function buildSteps(pattern: PatternDefinition, config: PatternConfig, anti: boolean, direction?: LayoutDirection): SimStep[] {

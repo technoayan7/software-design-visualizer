@@ -86,7 +86,8 @@ Each pattern tells an everyday story — coffee add-ons for Decorator, a travel 
 - **Search** (`/` or `Ctrl`/`⌘` `K`): find a lesson by its name or by words such as "lock" or "JWT".
 - **Saved progress**: finished lessons get a tick and the home page offers to continue. All of this, and your answers and notes, stays in your browser (`localStorage`); there is no account.
 - **Quiz** (`Q`): before each call, pick the box you think receives it, with the mouse or with `Tab` and `Enter`. Score is tracked per run.
-- **Code in Java, C++, Go, Python and Rust** for every pattern; HLD, AI and Infra lessons ship runnable programs (Go and Python, often Java) plus the real thing (`nginx.conf`, a `redis-cli` session, Kafka CLI, SQL, a `Dockerfile`, Kubernetes YAML, Terraform, PromQL, GraphQL, a prompt, shell sessions). Loaded lazily per lesson. Click any highlighted-able line to jump to the step that runs it; copy button in the header.
+- **Code in Java, C++, Go, Python and Rust** for every pattern; HLD and Infra lessons ship runnable programs (Go and Python, often Java) plus the real thing (`nginx.conf`, a `redis-cli` session, Kafka CLI, SQL, a `Dockerfile`, Kubernetes YAML, Terraform, PromQL, GraphQL, shell sessions). Loaded lazily per lesson. Click any highlighted-able line to jump to the step that runs it; copy button in the header.
+- **Theory in place of code** for every AI lesson: one everyday picture and four or five ideas in simple words. The idea that the animation is showing lights up, and a click on an idea goes to its step.
 - **Record a run** (● button, Chromium/Firefox desktop): share this tab in the browser prompt, the run plays from the start and a `.webm` downloads when it ends.
 - **Share**: pattern, step, mode, speed, language and trigger config in the address bar.
 - **Six themes**: Light, Charcoal, Graphite, Midnight, Nebula and Black, picked from the palette button (on phones, in the **…** menu). `T` switches between light and the dark theme used last; light or dark follows the OS until one is picked. Each theme is one block in `src/index.css`. Diagrams are always at night.
@@ -102,7 +103,7 @@ npm run dev
 | Script | What it does |
 | --- | --- |
 | `npm run build` | type-check (`tsc -b`) and bundle to `dist/` |
-| `npm test` | vitest: every lesson × every trigger variant × both modes is checked for missing code tags in every language it ships, dangling edges, unknown nodes, group members and traffic edges; every lesson must have an interview card with a question for each level. `layout.test.ts` also lays out every lesson with its option combinations, for wide screens and phones, and fails if boxes overlap, a line runs through a box, or a label hides a box or another label |
+| `npm test` | vitest: every lesson × every trigger variant × both modes is checked for missing code tags in every language it ships (AI lessons: for theory that no step shows, and for code that shouldn't be there), dangling edges, unknown nodes, group members and traffic edges; every lesson must have an interview card with a question for each level. `layout.test.ts` also lays out every lesson with its option combinations, for wide screens and phones, and fails if boxes overlap, a line runs through a box, or a label hides a box or another label |
 | `npm run lint` | oxlint |
 | `npm run check:pattern -- <id…>` | the same consistency check for one pattern, with readable output |
 | `npm run snippets -- [id…] [--lang=java,go]` | compiles **and runs** every code listing (pattern + anti-pattern, and `zoom` for the zoom page) in each language whose toolchain is installed; missing toolchains are skipped |
@@ -134,7 +135,7 @@ src/
   components/courses/  the course pages and their diagram player
   components/flow/     React Flow stage, UML / infra / group / payload nodes, packet edge, dock, chips
   components/night/    what every diagram shares: the night window, star dust, the light with a tail, the working icon
-  components/inspector code panel, tokenizer, narrative & heap card
+  components/inspector code panel, tokenizer, theory panel, narrative & heap card
   components/home/     landing page
   components/lessons/  the page that lists all lessons
   components/journey/  the two journeys: the player, the stage and camera they share, and their scenes
@@ -159,9 +160,11 @@ Set `layout: "auto"` to ignore hand-placed coordinates and let dagre lay out the
 
 System-design lessons use `s.infra()` boxes (status `up` / `busy` / `down`, a `load` bar and key/value readouts) and `s.group()` boxes drawn around their members (a Kafka topic around its partitions). Groups can contain groups, so a Kubernetes cluster wraps its nodes and each node wraps its pods. A step can send a `traffic` burst (several packets, each with a `delay`) next to its main `packet`, and `s.metric()` sets the tiles shown above the system state. `s.stack()` draws a 2.5D layer stack (layers listed bottom first, each `cached` / `rebuilt` / `new` / `removed`); `spread` (0–1) pulls the planes apart and `focus` lifts one, and `s.layer()` / `s.patchStack()` change them between steps. The track comes from the category (`CATEGORY_META` in `src/lib/theme.ts`).
 
-`guide` holds the use / avoid bullets and related patterns. `interview` holds the pitch, follow-ups, trade-offs and numbers. Every lesson needs one, and each follow-up has a `level` (`beginner`, `experienced` or `senior`), with at least one question per level. `refactor` is a list of moves (`cut` anti-pattern nodes/edges, `add` pattern nodes, `wire` pattern edges, each pointing at a code tag); `src/patterns/refactor.ts` turns them into playable steps.
+`guide` holds the use / avoid bullets and related patterns. `interview` holds the pitch, follow-ups, trade-offs and numbers. Every lesson needs one, and each follow-up has a `level` (`beginner`, `experienced` or `senior`), with at least one question per level. `refactor` is a list of moves (`cut` anti-pattern nodes/edges, `add` pattern nodes, `wire` pattern edges, each pointing at a code tag or an idea); `src/patterns/refactor.ts` turns them into playable steps.
 
-Code snippets (`snippets: () => import("./snippets/<id>")`) mark executable lines with a trailing `«tag»`. Steps reference tags instead of line numbers, so every listing stays in sync with the animation. The markers are stripped before rendering. LLD patterns must ship all five program languages; HLD, AI and Infra lessons ship at least two, plus optional reference tabs (`nginx`, `redis`, `kafka`, `sql`, `dockerfile`, `yaml`, `shell`, `hcl`, `promql`, `graphql`, `prompt`) whose tags are optional.
+Code snippets (`snippets: () => import("./snippets/<id>")`) mark executable lines with a trailing `«tag»`. Steps reference tags instead of line numbers, so every listing stays in sync with the animation. The markers are stripped before rendering. LLD patterns must ship all five program languages; HLD and Infra lessons ship at least two, plus optional reference tabs (`nginx`, `redis`, `kafka`, `sql`, `dockerfile`, `yaml`, `shell`, `hcl`, `promql`, `graphql`) whose tags are optional.
+
+AI lessons explain ideas, so they have `theory` and no code: a `picture` from everyday life and three to five `ideas`, each with a `name`, two or three short sentences (`what`) and the step tags it belongs to (`on`).
 
 ## License
 

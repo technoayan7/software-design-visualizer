@@ -45,7 +45,8 @@ interface StepInput {
   title: string;
   narrative: string;
   insight: string;
-  code: string;
+  /** The code line («tag») or the idea this step is about. */
+  code?: string;
   active?: string[];
   packet?: PacketInput;
   /** More packets flying at the same time (a burst of requests). */

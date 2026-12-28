@@ -206,7 +206,6 @@ function buildAnti(): SimStep[] {
     title: "Asha asks the model directly",
     narrative: "Asha wants to carry 10 unused days into next year. The app sends her question to the model, and **nothing else**.",
     insight: "It's an exam without the book.",
-    code: "ask",
     active: ["asha", "app", "llm"],
     packet: { edge: "asha-app", label: "carry over?" },
     traffic: [{ edge: "app-llm", label: "carry over?", delay: 0.6 }],
@@ -216,7 +215,6 @@ function buildAnti(): SimStep[] {
     title: "The rule is in a file it never saw",
     narrative: "The limit is **5 days**. It's written in the company's own pages, which were never part of the model's training.",
     insight: "The model doesn't know that it doesn't know.",
-    code: "secret",
     active: ["docs"],
   });
 
@@ -225,7 +223,6 @@ function buildAnti(): SimStep[] {
     title: "So it writes what sounds likely",
     narrative: "Many companies on the web allow 10 days, so *“10 days”* is the most likely next words. The model picks **likely**, not **true**.",
     insight: "This is called a *hallucination*: a made-up answer that reads just like a real one.",
-    code: "guess",
     active: ["llm"],
   });
 
@@ -235,7 +232,6 @@ function buildAnti(): SimStep[] {
     title: "Wrong, and very sure of itself",
     narrative: "*“Yes! You can carry over up to 10 days.”* It's friendly and clear, and there's **no source** to check.",
     insight: "Nothing in the answer tells Asha that it was a guess.",
-    code: "sure",
     active: ["asha", "app", "llm"],
     packet: { edge: "app-llm", label: "10 days!", tone: "danger", reverse: true },
     traffic: [{ edge: "asha-app", label: "10 days!", tone: "danger", reverse: true, delay: 0.6 }],
@@ -247,7 +243,6 @@ function buildAnti(): SimStep[] {
     title: "In January, five days are gone",
     narrative: "Asha saved all 10 days. HR accepts **5**, and the other 5 are lost. Nobody at the company uses the helper after that.",
     insight: "A better model would still not know this rule. It has to be shown the page.",
-    code: "lose",
     active: ["asha", "docs"],
   });
   return s.steps;
@@ -264,7 +259,16 @@ export const rag: PatternDefinition = {
   defaultConfig: { changed: false, missing: false, badChunks: false },
   build,
   layout: "auto",
-  snippets: () => import("./snippets/rag"),
+  theory: {
+    picture: "Like an open-book exam: you don't need to know the answer, you need to find the page.",
+    ideas: [
+      { name: "Chunk", what: "A piece of a document, often a few hundred words. It must make sense on its own, or the answer will only be half right.", on: ["docs", "chunk"] },
+      { name: "Index", what: "All chunks, stored with their meaning as numbers, their source and who may read them. A changed page only replaces its own chunks.", on: ["index", "update"] },
+      { name: "Retrieval", what: "The search before the answer. A fast search finds 20 chunks that might help. A **reranker** reads them carefully and keeps the best 3.", on: ["ask", "search", "rerank"] },
+      { name: "Grounded answer", what: "The model gets the chunks and one rule: answer only from these, and name the source. If nothing fits, it says so.", on: ["prompt", "answer", "missing"] },
+      { name: "Two places to fail", what: "Either the wrong page was found, or the right page was read wrongly. Test the two apart, because each needs a different fix.", on: ["measure"] },
+    ],
+  },
   anti: { title: "Ask the model alone", build: buildAnti },
   guide: {
     useWhen: [

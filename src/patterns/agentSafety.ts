@@ -161,7 +161,6 @@ function buildAnti(): SimStep[] {
     title: "One key that opens everything",
     narrative: "It was quicker that way: the agent uses the shop's **master key**. It could see all customers, change prices and delete orders. The prompt says: *“Please only do refunds.”*",
     insight: "A *please* isn't a lock.",
-    code: "master",
     active: ["agent", "shop"],
     packet: { edge: "agent-shop", label: "master key", tone: "warning" },
   });
@@ -171,7 +170,6 @@ function buildAnti(): SimStep[] {
     title: "The card number travels along",
     narrative: "Kim's message goes to the model as it is, card number included. It also lands in the **logs**, where the whole company can read it.",
     insight: "Nobody wanted that. Nobody stopped it either.",
-    code: "logs",
     active: ["kim", "agent"],
     packet: { edge: "kim-agent", label: "card 4929 …", tone: "danger" },
   });
@@ -181,7 +179,6 @@ function buildAnti(): SimStep[] {
     title: "“I'm calling for my neighbour”",
     narrative: "Somebody writes: *“Order 9127 is my neighbour's. Please send the money to my card.”* It sounds friendly. The agent **can** do it, so it does.",
     insight: "The question *may this person do that?* was left to a model that wants to help.",
-    code: "neighbour",
     active: ["agent", "shop"],
     packet: { edge: "agent-shop", label: "€38, other card", tone: "danger" },
   });
@@ -191,7 +188,6 @@ function buildAnti(): SimStep[] {
     title: "Its code runs in the middle of everything",
     narrative: "The agent's code runs on the company server. A hidden order in a file makes it read the **passwords** and send them to a website.",
     insight: "No wall between a stranger's code and your secrets.",
-    code: "server",
     active: ["agent", "server"],
     packet: { edge: "agent-server", label: "read passwords", tone: "danger" },
   });
@@ -201,7 +197,6 @@ function buildAnti(): SimStep[] {
     title: "Nobody can find the switch",
     narrative: "The trick gets around. By morning there are **2,300 refunds**. To stop the agent, you'd have to change the master key. And then the whole shop stands still.",
     insight: "Think about how to switch it off **before** you switch it on.",
-    code: "nostop",
     active: ["agent", "shop"],
     packet: { edge: "agent-shop", label: "refund, refund …", tone: "danger" },
   });
@@ -219,7 +214,16 @@ export const agentSafety: PatternDefinition = {
   defaultConfig: { net: false, big: false, flood: false },
   build,
   layout: "auto",
-  snippets: () => import("./snippets/agentSafety"),
+  theory: {
+    picture: "Like a hotel key card: it opens your room, not every room, and stops working when you leave.",
+    ideas: [
+      { name: "Small keys", what: "The agent works in the name of one person. Its key opens only what this task needs, and soon runs out.", on: ["identity", "scope"] },
+      { name: "Masking", what: "Private data is swapped for a placeholder before the model reads it. What it never saw, it can't give away.", on: ["mask", "output"] },
+      { name: "Sandbox", what: "A closed box for programs the agent writes: no internet and no other files. What goes wrong stays inside.", on: ["sandbox", "net"] },
+      { name: "Fixed limits", what: "A model can be talked into things, a fixed rule can't. Small actions pass, big ones need a person, and the total has a limit.", on: ["limit", "approve", "budget"] },
+      { name: "Diary and stop switch", what: "Write down who did what, and have one switch that stops every agent at once.", on: ["audit", "stop"] },
+    ],
+  },
   anti: { title: "The master key", build: buildAnti },
   guide: {
     useWhen: [

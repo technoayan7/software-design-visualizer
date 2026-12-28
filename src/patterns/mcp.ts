@@ -211,7 +211,6 @@ function buildAnti(): SimStep[] {
     title: "A connector for one tool",
     narrative: "The chat app should add events, so a developer writes code for exactly this calendar: its login, its field names, its errors.",
     insight: "For one app and one tool that's a normal day's work, and there's nothing wrong with it.",
-    code: "first",
     active: ["app", "cal"],
     packet: { edge: "app-cal", label: "POST /events" },
   });
@@ -224,7 +223,6 @@ function buildAnti(): SimStep[] {
     title: "Every tool has another shape",
     narrative: "The bug tracker wants XML and another login. Files work differently again. That's **three connectors** with three sets of bugs.",
     insight: "None of the first connector can be used again. It's like a drawer full of chargers.",
-    code: "shapes",
     active: ["app", "files", "bugs"],
     packet: { edge: "app-files", label: "read /notes" },
     traffic: [{ edge: "app-bugs", label: "<issue>", delay: 0.4 }],
@@ -238,7 +236,6 @@ function buildAnti(): SimStep[] {
     title: "The next app starts from zero",
     narrative: "The code editor needs the same three tools. Another team writes the **same three connectors** again, in another language.",
     insight: "2 apps × 3 tools = 6 connectors. Every new app pays for every tool.",
-    code: "again",
     active: ["editor", "cal", "files", "bugs"],
     packet: { edge: "editor-cal", label: "POST /events" },
     traffic: [
@@ -253,7 +250,6 @@ function buildAnti(): SimStep[] {
     title: "The calendar changes one field",
     narrative: "`at` is now called `start`. **Both apps break** on the same morning, and two teams look for the same bug.",
     insight: "Knowledge about the calendar is copied into every app, so each change must be made everywhere.",
-    code: "breaks",
     active: ["app", "editor", "cal"],
     packet: { edge: "app-cal", label: "400 error", tone: "danger", reverse: true },
     traffic: [{ edge: "editor-cal", label: "400 error", tone: "danger", reverse: true, delay: 0.3 }],
@@ -265,7 +261,6 @@ function buildAnti(): SimStep[] {
     title: "It multiplies",
     narrative: "With 10 apps and 20 tools, someone has to write and repair **200 connectors**.",
     insight: "Most of them never get built. The assistant just can't use the tool.",
-    code: "multiply",
     active: ["app", "editor", "cal", "files", "bugs"],
   });
   return s.steps;
@@ -282,7 +277,16 @@ export const mcp: PatternDefinition = {
   defaultConfig: { badCall: false, sneaky: false, restart: false },
   build,
   layout: "auto",
-  snippets: () => import("./snippets/mcp"),
+  theory: {
+    picture: "Like USB: one plug that fits everywhere, so you don't need a new cable for each device.",
+    ideas: [
+      { name: "Host, client, server", what: "The **host** is the AI app. A **server** offers a tool or some data. Inside the host, one **client** talks to each server.", on: ["connect", "discover"] },
+      { name: "What a server offers", what: "**Tools** do something, **resources** are data to read, and **prompts** are ready-made texts. The app asks for the list.", on: ["list", "resource"] },
+      { name: "A call", what: "The model picks a tool. The app checks it and may ask you. The client sends it, and the result comes back for the model to read.", on: ["choose", "call", "approve", "result", "error"] },
+      { name: "Why a standard", what: "3 apps and 10 tools would need 30 connectors. With one standard it's 13 parts, because each side is built once.", on: ["count"] },
+      { name: "Trust", what: "The model reads what a server writes about its tools, and orders can hide there. Connect only servers you trust.", on: ["trust"] },
+    ],
+  },
   anti: { title: "A custom connector for every pair", build: buildAnti },
   guide: {
     useWhen: [

@@ -42,7 +42,7 @@ const fullName = ({ name, category }: LessonInfo) => (PATTERN_GROUPS.includes(ca
 const KIND = {
   lld: "An animated software design lesson, with runnable code in five languages and interview questions.",
   hld: "An animated system design lesson, with failures you can cause, runnable code and interview questions.",
-  ai: "An animated lesson on AI systems in simple words, with runnable code and interview questions.",
+  ai: "An animated lesson on AI systems, with the theory in simple words and interview questions.",
   infra: "An animated infrastructure lesson, with real config files and interview questions.",
 } as const;
 

@@ -10,6 +10,7 @@ import { validatePattern } from "./validate";
 import { Scene } from "./scene";
 import { applyAutoLayout, estimateSize } from "./layout";
 import { loadBalancer } from "./loadBalancer";
+import { rag } from "./rag";
 
 it("opens the right lesson for every catalog entry", () => {
   expect(PATTERNS.map((p) => p.id)).toEqual(LESSONS.map((l) => l.id));
@@ -36,14 +37,14 @@ describe("tokenize", () => {
 
 /** Lines of a lesson's listings that the highlighter would display differently from the source. */
 async function garbledLines(pattern: (typeof PATTERNS)[number]) {
-  const { code, anti } = await loadSnippets(pattern);
-  return [code, anti].flatMap((set) =>
+  const snippets = await loadSnippets(pattern);
+  return (snippets ? [snippets.code, snippets.anti] : []).flatMap((set) =>
     LANGS.flatMap((lang) => parseCode(set[lang] ?? "").lines.filter((line) => tokenize(line, lang).map((t) => t.text).join("") !== line)),
   );
 }
 
 describe.each(PATTERNS.map((p) => [p.id, p] as const))("%s", (_id, pattern) => {
-  it("is consistent across steps, edges and every language it ships", async () => {
+  it("is consistent across steps, edges and its code or theory", async () => {
     const snippets = await loadSnippets(pattern);
     expect(validatePattern(pattern, snippets)).toEqual([]);
   });
@@ -58,6 +59,16 @@ describe.each(PATTERNS.map((p) => [p.id, p] as const))("%s", (_id, pattern) => {
       expect(steps.length).toBeGreaterThan(1);
       for (const s of steps) for (const n of s.nodes) expect(Number.isFinite(n.x + n.y)).toBe(true);
     }
+  });
+});
+
+describe("theory", () => {
+  it("is rejected when an idea is about no step, or when an AI lesson brings code", async () => {
+    const [idea, ...rest] = rag.theory!.ideas;
+    const typo = { ...rag, theory: { ...rag.theory!, ideas: [{ ...idea, on: ["nothing"] }, ...rest] } };
+    expect(validatePattern(typo, null)).toEqual([`rag theory "${idea.name}": no step is about "nothing"`]);
+    expect(validatePattern({ ...rag, theory: undefined }, null)).toEqual(["rag: an AI lesson has theory and no code"]);
+    expect(validatePattern(rag, await loadSnippets(loadBalancer))).toContain("rag: an AI lesson has theory and no code");
   });
 });
 

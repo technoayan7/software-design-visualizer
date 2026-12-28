@@ -210,7 +210,6 @@ function buildAnti(): SimStep[] {
     title: "Search for the exact words",
     narrative: "Someone looks for *“something hot for a cold day”*. The app asks the table for recipes with **those words**, and finds nothing.",
     insight: "“Tomato soup” is what they want, but it shares no word with the question.",
-    code: "words",
     active: ["app", "rows"],
     packet: { edge: "app-rows", label: "these words?" },
     traffic: [{ edge: "app-rows", label: "0 results", tone: "danger", reverse: true, delay: 0.6 }],
@@ -223,7 +222,6 @@ function buildAnti(): SimStep[] {
     title: "Search by meaning, but read everything",
     narrative: "Now each recipe has its numbers, and the app measures the distance to **all 1,000,000**. It finds the soup, after 400 ms.",
     insight: "The answer is exactly right, and for a few thousand rows this is the best way.",
-    code: "all",
     active: ["app", "rows"],
     packet: { edge: "app-rows", label: "compare all" },
     traffic: [{ edge: "app-rows", label: "Tomato soup", tone: "success", reverse: true, delay: 0.8 }],
@@ -236,7 +234,6 @@ function buildAnti(): SimStep[] {
     title: "More recipes, longer wait",
     narrative: "The site grows to **5 million** recipes. Five times the data means five times the wait: 2 seconds per search.",
     insight: "The work grows as fast as the table, and nobody waits 2 seconds for a search box.",
-    code: "grow",
     active: ["rows"],
   });
 
@@ -246,7 +243,6 @@ function buildAnti(): SimStep[] {
     title: "Dinner time: 50 searches a second",
     narrative: "Each search keeps one processor core busy for 2 seconds. With 8 cores the server finishes **4 a second**, but 50 arrive.",
     insight: "Every person repeats the same walk through all 5 million recipes.",
-    code: "busy",
     active: ["app", "rows"],
     packet: { edge: "app-rows", label: "compare all", tone: "warning" },
     traffic: [1, 2, 3, 4].map((n) => ({ edge: "app-rows", label: "compare all", tone: "warning" as const, delay: n * 0.18 })),
@@ -259,7 +255,6 @@ function buildAnti(): SimStep[] {
     title: "The whole site stops",
     narrative: "After 10 seconds **460 people** are waiting. Normal pages use the same database, so they stop loading too.",
     insight: "A slow search doesn't only hurt the search box: it takes everything beside it down.",
-    code: "down",
     active: ["app", "rows"],
     packet: { edge: "app-rows", label: "timeout", tone: "danger", reverse: true },
   });
@@ -286,7 +281,16 @@ export const vectorDb: PatternDefinition = {
   defaultConfig: { effort: "normal", vegan: false, more: false },
   build,
   layout: "auto",
-  snippets: () => import("./snippets/vectorDb"),
+  theory: {
+    picture: "Like driving to a house in another town: motorway first, then main roads, then small streets.",
+    ideas: [
+      { name: "Vector", what: "The list of numbers that stands for an item's meaning. Items with a similar meaning are points close together.", on: ["store", "embed"] },
+      { name: "Index", what: "Comparing a question with every item is exact but slow. An index is a shortcut that is prepared in advance.", on: ["brute", "build"] },
+      { name: "HNSW", what: "The most common index: a map with levels. Items are linked to their neighbours, and the search walks from link to link, closer each time.", on: ["top", "mid", "bottom"] },
+      { name: "Recall", what: "How many of the truly best matches the shortcut finds. More searching finds more, but takes longer.", on: ["recall"] },
+      { name: "Filter", what: "Facts such as *vegan* are stored next to the numbers. The filter works during the search. Afterwards, too few matches could be left.", on: ["filter"] },
+    ],
+  },
   anti: { title: "Compare with every recipe", build: buildAnti },
   guide: {
     useWhen: [

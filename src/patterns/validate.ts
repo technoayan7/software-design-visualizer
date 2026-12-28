@@ -8,10 +8,12 @@ import {
   PROGRAM_LANGS,
   isProgramLang,
   type CodeSource,
+  type LessonTheory,
   type PatternConfig,
   type PatternDefinition,
   type PatternSnippets,
   type SimStep,
+  type Track,
 } from "./types";
 
 /** Snippets are teaching material: short enough to read in one glance, including the demo `main`. */
@@ -41,15 +43,15 @@ function programLangs(code: CodeSource) {
   return LANGS.filter((l) => isProgramLang(l) && code[l] !== undefined);
 }
 
-function checkSteps(label: string, steps: SimStep[], code: CodeSource, errors: string[]) {
+function checkSteps(label: string, steps: SimStep[], code: CodeSource | undefined, errors: string[]) {
   if (steps.length === 0) errors.push(`${label}: build() returned no steps`);
-  const langs = programLangs(code);
-  const parsed = Object.fromEntries(langs.map((l) => [l, parseCode(code[l] ?? "")]));
+  const langs = programLangs(code ?? {});
+  const parsed = Object.fromEntries(langs.map((l) => [l, parseCode(code?.[l] ?? "")]));
   steps.forEach((step, i) => {
     const at = `${label} step ${i + 1} "${step.title}"`;
     const ids = new Set(step.nodes.map((n) => n.id));
     for (const lang of langs) {
-      if (!(step.codeTag in parsed[lang].tags)) errors.push(`${at}: tag «${step.codeTag}» missing in ${lang}`);
+      if (!step.codeTag || !(step.codeTag in parsed[lang].tags)) errors.push(`${at}: tag «${step.codeTag}» missing in ${lang}`);
     }
     for (const p of step.traffic ?? []) {
       if (!step.edges.some((e) => e.id === p.edgeId)) errors.push(`${at}: traffic on unknown edge "${p.edgeId}"`);
@@ -83,10 +85,27 @@ function checkSteps(label: string, steps: SimStep[], code: CodeSource, errors: s
   });
 }
 
-/** Returns human-readable problems; empty means the pattern is consistent. */
-export function validatePattern(def: PatternDefinition, snippets: PatternSnippets): string[] {
-  const errors: string[] = [];
-  const track = CATEGORY_META[def.category].track;
+/** Theory is read beside the animation: a few ideas, each short enough for one look. */
+export const MAX_THEORY = { ideas: 5, what: 190, picture: 110 } as const;
+
+function checkTheory(def: PatternDefinition, { picture, ideas }: LessonTheory, errors: string[]) {
+  const at = `${def.id} theory`;
+  if (!picture.trim() || picture.length > MAX_THEORY.picture) errors.push(`${at}: picture needs 1 to ${MAX_THEORY.picture} characters`);
+  if (ideas.length < 3 || ideas.length > MAX_THEORY.ideas) errors.push(`${at}: needs 3 to ${MAX_THEORY.ideas} ideas`);
+  const shown = new Set(configVariants(def).flatMap((config) => def.build(config)).map((step) => step.codeTag));
+  const used = new Set<string>();
+  for (const { name, what, on } of ideas) {
+    if (what.length > MAX_THEORY.what) errors.push(`${at} "${name}": ${what.length} characters (limit ${MAX_THEORY.what})`);
+    if (!on.length) errors.push(`${at} "${name}": no step shows it`);
+    for (const tag of on) {
+      if (!shown.has(tag)) errors.push(`${at} "${name}": no step is about "${tag}"`);
+      if (used.has(tag)) errors.push(`${at} "${name}": "${tag}" already belongs to another idea`);
+      used.add(tag);
+    }
+  }
+}
+
+function checkListings(track: Track, snippets: PatternSnippets, errors: string[]) {
   for (const [kind, code] of [["code", snippets.code], ["anti", snippets.anti]] as const) {
     // LLD patterns ship all five program languages; HLD lessons need at least two.
     const required = track === "lld" ? PROGRAM_LANGS : [];
@@ -104,10 +123,20 @@ export function validatePattern(def: PatternDefinition, snippets: PatternSnippet
       });
     }
   }
+}
+
+/** Returns human-readable problems; empty means the pattern is consistent. `snippets` is `null` for a lesson with theory. */
+export function validatePattern(def: PatternDefinition, snippets: PatternSnippets | null): string[] {
+  const errors: string[] = [];
+  const track = CATEGORY_META[def.category].track;
+  // AI lessons explain ideas in words; all others show them in code.
+  if ((track === "ai") !== !!def.theory || (track === "ai") === !!snippets) errors.push(`${def.id}: ${track === "ai" ? "an AI lesson has theory and no code" : "needs code and no theory"}`);
+  if (def.theory) checkTheory(def, def.theory, errors);
+  if (snippets) checkListings(track, snippets, errors);
   for (const config of configVariants(def)) {
     const tag = JSON.stringify(config);
-    checkSteps(`${def.id} ${tag}`, def.build(config), snippets.code, errors);
-    checkSteps(`${def.id} anti ${tag}`, def.anti.build(config), snippets.anti, errors);
+    checkSteps(`${def.id} ${tag}`, def.build(config), snippets?.code, errors);
+    checkSteps(`${def.id} anti ${tag}`, def.anti.build(config), snippets?.anti, errors);
   }
   // Guide: present, non-trivial, related ids real.
   if (!def.guide) errors.push(`${def.id}: missing guide`);
@@ -136,7 +165,7 @@ export function validatePattern(def: PatternDefinition, snippets: PatternSnippet
     const problems: string[] = [];
     const steps = buildRefactor(def, def.defaultConfig, problems);
     errors.push(...problems.map((p) => `${def.id} ${p}`));
-    checkSteps(`${def.id} refactor`, steps, snippets.code, errors);
+    checkSteps(`${def.id} refactor`, steps, snippets?.code, errors);
   }
   return [...new Set(errors)];
 }

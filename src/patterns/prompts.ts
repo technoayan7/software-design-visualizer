@@ -281,7 +281,6 @@ function buildAnti(): SimStep[] {
     title: "One line, and it works",
     narrative: "You write *Handle this email* and add Priya's mail. The AI answers with a letter. Your code takes the word after *order*: 2417. Done!",
     insight: "One good answer feels like proof. It's only one email.",
-    code: "ask",
     active: ["sys", "user", "model", "check", "tickets"],
     packet: { edge: "user-model", label: "Where is 2417?" },
     traffic: [{ edge: "sys-model", label: "Handle this" }, { edge: "model-check", label: "Dear Priya, …", delay: 0.6 }, { edge: "check-tickets", label: "2417", tone: "success", delay: 1 }],
@@ -295,7 +294,6 @@ function buildAnti(): SimStep[] {
     title: "The next letter sounds different",
     narrative: "Sam gave no order number, so the AI asks him: *What is your order number?* Your code takes the word after *order*. The ticket now says **number?**",
     insight: "A letter is made for people. Its words change every time, so code can't rely on them.",
-    code: "cut",
     active: ["model", "check", "tickets"],
     packet: { edge: "model-check", label: "order number?", tone: "danger" },
     traffic: [{ edge: "check-tickets", label: "“number?”", tone: "danger", delay: 0.6 }],
@@ -308,7 +306,6 @@ function buildAnti(): SimStep[] {
     title: "Shout at it",
     narrative: "You add *IMPORTANT!!! ALWAYS give the order number*, directly in the live shop. The AI obeys and **makes one up**: 10001.",
     insight: "Now the mistake looks like a real number, so nobody notices it. That's worse than before.",
-    code: "shout",
     active: ["sys", "model", "check"],
     packet: { edge: "sys-model", label: "ALWAYS!!!", tone: "danger" },
     traffic: [{ edge: "model-check", label: "order 10001", tone: "danger", delay: 0.7 }],
@@ -321,7 +318,6 @@ function buildAnti(): SimStep[] {
     title: "One fix breaks another email",
     narrative: "Ali only asks if you sell red kettles. He has no order at all, but the AI must *always* give a number. His ticket says 10001 too.",
     insight: "There are no saved test emails, so nobody sees what the new line does to all the others.",
-    code: "spread",
     active: ["model", "check", "tickets"],
     packet: { edge: "model-check", label: "order 10001", tone: "danger" },
     traffic: [{ edge: "check-tickets", label: "10001", tone: "danger", delay: 0.6 }],
@@ -334,7 +330,6 @@ function buildAnti(): SimStep[] {
     title: "The wrong man gets a kettle",
     narrative: "Order 10001 really exists: it's Mr. Rossi's. The team sends **him** the new kettle. On Friday Sam still has the broken one, and he's angry.",
     insight: "The AI was never told that *not given* is a good answer.",
-    code: "lost",
     active: ["tickets", "rossi"],
     packet: { edge: "tickets-rossi", label: "new kettle", tone: "danger" },
   });
@@ -352,7 +347,16 @@ export const prompts: PatternDefinition = {
   defaultConfig: { noExamples: false, broken: false, long: false },
   build,
   layout: "auto",
-  snippets: () => import("./snippets/prompts"),
+  theory: {
+    picture: "Like a note for a new colleague: clever and willing, but on the first day in your shop.",
+    ideas: [
+      { name: "Goal and facts", what: "Say who the model is, what a good result looks like, and the facts only you know. Leave out what this task doesn't need.", on: ["email", "vague", "goal", "context", "long"] },
+      { name: "Examples", what: "Two or three finished examples show more than a long description. This is called **few-shot prompting**.", on: ["examples"] },
+      { name: "Form, and a way out", what: "Say how the answer should look, and what to write when something is missing. Otherwise the model guesses.", on: ["format", "unsure"] },
+      { name: "System and user message", what: "Lasting rules go in the **system message**. Today's text goes in the **user message**, marked as data, so it isn't read as an order.", on: ["roles"] },
+      { name: "Check and test", what: "Your program checks each answer before it's used. Every change of the prompt runs against the same test cases.", on: ["check", "retry", "tests"] },
+    ],
+  },
   anti: { title: "One vague line, and hope", build: buildAnti },
   guide: {
     useWhen: [

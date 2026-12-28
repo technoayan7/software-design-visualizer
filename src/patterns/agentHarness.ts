@@ -171,7 +171,6 @@ function buildAnti(): SimStep[] {
     title: "Thirty lines are enough?",
     narrative: "Ask the model, do what it says, repeat. In the demo with three invoices, it's **wonderful**.",
     insight: "The loop really is this small. What's missing is everything for the day when something goes wrong.",
-    code: "loop",
     active: ["nora", "script", "llm"],
     packet: { edge: "nora-script", label: "40 invoices" },
     traffic: [{ edge: "script-llm", label: "go!", delay: 0.7 }],
@@ -183,7 +182,6 @@ function buildAnti(): SimStep[] {
     title: "It walks in a circle",
     narrative: "Order 200 doesn't exist. The model asks for it **400 times**. No limit, no brake. Each round is more expensive than the last, because the text gets longer.",
     insight: "Nobody told the script when enough is enough.",
-    code: "circle",
     active: ["script", "llm", "bank"],
     packet: { edge: "script-llm", label: "order 200?", tone: "danger", reverse: true },
     traffic: [{ edge: "script-bank", label: "not found", tone: "danger", reverse: true, delay: 0.5 }],
@@ -195,7 +193,6 @@ function buildAnti(): SimStep[] {
     title: "It pays without asking",
     narrative: "One invoice says €9,400 instead of €940. The model reads over it and writes *“pay”*. The script **does what it's told**.",
     insight: "Between the wish and the deed, there's nothing.",
-    code: "act",
     active: ["llm", "script", "bank"],
     packet: { edge: "script-bank", label: "pay €9,400", tone: "danger" },
   });
@@ -205,7 +202,6 @@ function buildAnti(): SimStep[] {
     title: "Restart: once more from the start",
     narrative: "At 2:10 the server restarts. The script knows nothing about the first 17 invoices and **pays them again**.",
     insight: "All it knew was in memory. And memory is empty after a restart.",
-    code: "again",
     active: ["script", "bank"],
     packet: { edge: "script-bank", label: "pay 1 … 17", tone: "danger" },
   });
@@ -215,7 +211,6 @@ function buildAnti(): SimStep[] {
     title: "“What happened last night?”",
     narrative: "The screen says *“All done!”* The bank says something else. There's no diary, so nobody can find out **what** was paid and **why**.",
     insight: "A model that says it's finished is only a sentence.",
-    code: "blind",
     active: ["nora", "script"],
     packet: { edge: "nora-script", label: "“all done!”", tone: "danger", reverse: true },
   });
@@ -233,7 +228,16 @@ export const agentHarness: PatternDefinition = {
   defaultConfig: { hang: false, crash: false, stuck: false },
   build,
   layout: "auto",
-  snippets: () => import("./snippets/agentHarness"),
+  theory: {
+    picture: "Like the car around an engine: power alone isn't enough, you also need brakes and a fuel gauge.",
+    ideas: [
+      { name: "Harness", what: "The ordinary program around the model. The model only says what it wants. The harness decides, and does it.", on: ["start", "context", "ask"] },
+      { name: "Permission", what: "Before each action: is it allowed, forbidden, or must a person agree? The work can wait for the yes, even overnight.", on: ["permit", "pause", "done"] },
+      { name: "Checkpoint", what: "Progress is saved after each step. After a crash, the agent goes on from there and doesn't start again.", on: ["save", "resume"] },
+      { name: "Limits", what: "A maximum for rounds, time and money, and a stop when the same call comes again and again.", on: ["loop", "retry"] },
+      { name: "Trace", what: "A diary of each step: what the model saw, wanted and got. Without it, you can't explain a mistake.", on: ["trace"] },
+    ],
+  },
   anti: { title: "A while loop and hope", build: buildAnti },
   guide: {
     useWhen: [

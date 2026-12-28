@@ -202,12 +202,12 @@ export default function App({ initialLesson }: { initialLesson: PatternDefinitio
     setConfigs((prev) => ({ ...prev, [patternId]: next }));
   };
 
-  /* ── click a code line → jump to the step that executes it ────────── */
-  const seekTag = (tag: string) => {
+  /* ── click a code line or an idea → jump to the next step about it ── */
+  const seekTag = (...tags: string[]) => {
     const n = steps.length;
     for (let k = 1; k <= n; k++) {
       const i = (playback.index + k) % n;
-      if (steps[i].codeTag === tag) {
+      if (tags.includes(steps[i].codeTag ?? "")) {
         playback.pause();
         playback.seek(i);
         return;
@@ -283,7 +283,7 @@ export default function App({ initialLesson }: { initialLesson: PatternDefinitio
   });
 
   /* ── shareable state ──────────────────────────────────────────────── */
-  const urlState = { pattern: patternId, step: playback.index, anti, refactor: refactorOn, speed: playback.speed, lang, config };
+  const urlState = { pattern: patternId, step: playback.index, anti, refactor: refactorOn, speed: playback.speed, lang: pattern.theory ? "java" : lang, config };
   useSyncUrl(urlState);
 
   const share = async (): Promise<boolean> => {
@@ -298,7 +298,7 @@ export default function App({ initialLesson }: { initialLesson: PatternDefinitio
   };
 
   /* ── record the run as a video ────────────────────────────────────── */
-  const recorder = useRecorder(() => `${patternId}${refactorOn ? "-refactor" : anti ? "-anti" : ""}-${lang}`);
+  const recorder = useRecorder(() => `${patternId}${refactorOn ? "-refactor" : anti ? "-anti" : ""}${pattern.theory ? "" : `-${lang}`}`);
   const recordingRun = useRef(false);
   const onRecord = async () => {
     if (recorder.state === "recording") {
@@ -474,7 +474,9 @@ export default function App({ initialLesson }: { initialLesson: PatternDefinitio
         <Inspector
           lesson={pattern.id}
           source={snippets === null || snippets === "failed" ? snippets : anti && !refactorOn ? snippets.anti : snippets.code}
+          theory={pattern.theory}
           step={step}
+          shown={new Set(steps.map((s) => s.codeTag))}
           index={playback.index}
           total={steps.length}
           lang={lang}

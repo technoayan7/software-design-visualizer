@@ -167,6 +167,33 @@ test("clicking a code line seeks to its step", async ({ page }) => {
   await expect(counter(page)).not.toHaveText(/^step 1\//);
 });
 
+test("an AI lesson shows its ideas in place of code", async ({ page }) => {
+  await openLesson(page, "/lessons/rag");
+  const theory = page.getByRole("region", { name: "Theory" });
+  await expect(theory).toContainText("open-book exam");
+  await expect(page.getByRole("tab", { name: "Python" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Copy code" })).toHaveCount(0);
+
+  // The idea of the current step is lit, and a click on another idea goes to its step.
+  await expect(theory.locator("[aria-current]")).toContainText("Chunk");
+  await theory.getByRole("button", { name: "Show in the animation: Retrieval" }).click();
+  await expect(counter(page)).toHaveText(/^step 4\//);
+  await expect(theory.locator("[aria-current]")).toContainText("Retrieval");
+
+  // The version without it shows none of these ideas: they can only be read.
+  await page.keyboard.press("a");
+  await expect(theory.getByRole("button", { name: /^Show in the animation/ })).toHaveCount(0);
+  await expect(theory).toContainText("Retrieval");
+});
+
+test("on a phone, an AI lesson has a Theory tab", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await openLesson(page, "/lessons/rag");
+  await expect(page.getByRole("tab", { name: "Code" })).toHaveCount(0);
+  await page.getByRole("tab", { name: "Theory" }).click();
+  await expect(page.getByRole("region", { name: "Theory" })).toContainText("open-book exam");
+});
+
 test("split compare shows two stages with coupling scores", async ({ page }) => {
   await openLesson(page, "/lessons/observer");
   await page.keyboard.press("s");

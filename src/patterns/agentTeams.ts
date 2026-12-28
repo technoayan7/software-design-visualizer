@@ -177,7 +177,6 @@ function buildAnti(): SimStep[] {
     title: "“Let them talk it over”",
     narrative: "The team invents three characters: a researcher, a planner and a writer. They get one shared chat and may all talk to each other. **Nobody leads.**",
     insight: "It looks like a small company. But job titles don't make a plan.",
-    code: "talk",
     active: ["one", "two", "three"],
     packet: { edge: "ben-one", label: "which hall?" },
     traffic: [
@@ -192,7 +191,6 @@ function buildAnti(): SimStep[] {
     title: "Very polite, no result",
     narrative: "*“Great idea!” “I agree!” “Shall we start?”* After 46 messages nobody has opened a website. And each message is read **again by all three**.",
     insight: "Every new message makes everybody's next step more expensive.",
-    code: "polite",
     active: ["one", "two", "three"],
     packet: { edge: "one-two", label: "great idea!", tone: "warning" },
     traffic: [
@@ -207,7 +205,6 @@ function buildAnti(): SimStep[] {
     title: "A guess becomes a fact",
     narrative: "Agent A guesses: *“about €450”*. B repeats it. C writes *“€450, confirmed by two colleagues.”* No one ever looked it up.",
     insight: "Copies of the same model make the same mistakes. Three times *yes* isn't three proofs.",
-    code: "echo",
     active: ["one", "two", "three"],
     packet: { edge: "one-two", label: "about €450?", tone: "danger" },
     traffic: [{ edge: "two-three", label: "€450!", tone: "danger", delay: 0.6 }],
@@ -218,7 +215,6 @@ function buildAnti(): SimStep[] {
     title: "Everybody waits for somebody",
     narrative: "Who writes the answer? B waits for C, C for A, and A for B. The run ends only because the **money limit** is reached.",
     insight: "If nobody is the last one, nobody ever is.",
-    code: "stuck",
     active: ["one", "two", "three"],
     packet: { edge: "two-three", label: "your turn", tone: "warning" },
     traffic: [{ edge: "one-three", label: "your turn", tone: "warning", reverse: true, delay: 0.5 }],
@@ -229,7 +225,6 @@ function buildAnti(): SimStep[] {
     title: "Where was the mistake?",
     narrative: "Ben gets a wrong price after 25 minutes. The developers read 90 messages and still can't say **which step** went wrong.",
     insight: "There were no steps. That's the problem.",
-    code: "debug",
     active: ["ben"],
     packet: { edge: "ben-one", label: "€450?", tone: "danger", reverse: true },
   });
@@ -255,7 +250,16 @@ export const agentTeams: PatternDefinition = {
   defaultConfig: { shape: "team", vague: false, fail: false },
   build,
   layout: "auto",
-  snippets: () => import("./snippets/agentTeams"),
+  theory: {
+    picture: "Like planning a wedding: one person leads, and each helper looks into one thing.",
+    ideas: [
+      { name: "Workflow", what: "You know the steps, so your program runs them in order and asks the model inside some of them. Cheap, and easy to test.", on: ["chain"] },
+      { name: "Lead and helpers", what: "The **lead** splits the task and puts the results together. The helpers work at the same time and don't talk to each other.", on: ["ask", "split", "parallel", "join"] },
+      { name: "A clear task", what: "A helper knows only what you write: the goal, the limits and the form of the answer.", on: ["brief", "vague"] },
+      { name: "Own context", what: "Each helper reads a lot but sends back only a short result. So the lead isn't buried in text.", on: ["report", "fail"] },
+      { name: "The price", what: "Faster, but several models reading use several times more tokens. Take a team only for parts that don't need each other.", on: ["cost"] },
+    ],
+  },
   anti: { title: "Everybody talks to everybody", build: buildAnti },
   guide: {
     useWhen: [

@@ -168,7 +168,6 @@ function buildAnti(): SimStep[] {
     title: "Three questions, looks good",
     narrative: "Jonas asks three things that come to mind. The answers sound friendly. *“Much better!”*",
     insight: "People call this a **vibe check**. It's fine for the first hour, and not for a launch.",
-    code: "vibe",
     active: ["dev", "app"],
     packet: { edge: "dev-app", label: "hello?" },
     traffic: [{ edge: "dev-app", label: "sounds nice", tone: "success", reverse: true, delay: 0.7 }],
@@ -179,7 +178,6 @@ function buildAnti(): SimStep[] {
     title: "Out to everybody",
     narrative: "The new prompt goes live at once, for **all** guests. There's no number for the old version, so there's nothing to compare it with.",
     insight: "Without a *before*, there's no *better*.",
-    code: "ship",
     active: ["app", "live"],
     packet: { edge: "app-live", label: "all guests", tone: "warning" },
   });
@@ -189,7 +187,6 @@ function buildAnti(): SimStep[] {
     title: "Friendly, and wrong",
     narrative: "*“Of course you can bring your dog, we love animals!”* The €15 a night is missing. Nothing crashes, and no alarm goes off. It just **sounds good**.",
     insight: "Normal software fails loudly. AI apps fail politely.",
-    code: "quiet",
     active: ["live"],
   });
 
@@ -199,7 +196,6 @@ function buildAnti(): SimStep[] {
     title: "The guests find the mistake",
     narrative: "After **nine days**, 31 people argue about their bill. That's how the hotel finds out.",
     insight: "Your users are testing for you now. They didn't sign up for that.",
-    code: "complain",
     active: ["live", "boss"],
     packet: { edge: "live-boss", label: "what's this €15?", tone: "danger" },
   });
@@ -209,7 +205,6 @@ function buildAnti(): SimStep[] {
     title: "One hole closed, another one open",
     narrative: "Jonas adds a sentence about dogs. That's fixed. But now the helper gives the **pool** a price too, and the pool is free. Nobody notices, again.",
     insight: "With each fix the fear grows. In the end, nobody dares to touch the prompt.",
-    code: "whack",
     active: ["dev", "app", "live"],
     packet: { edge: "dev-app", label: "one more line", tone: "warning" },
     traffic: [{ edge: "app-live", label: "pool: €15?", tone: "danger", delay: 0.6 }],
@@ -228,7 +223,16 @@ export const evals: PatternDefinition = {
   defaultConfig: { unfair: false, worse: false, agent: false },
   build,
   layout: "auto",
-  snippets: () => import("./snippets/evals"),
+  theory: {
+    picture: "Like a driving test: the same tasks for everyone, and clear rules for pass or fail.",
+    ideas: [
+      { name: "Test set", what: "Real questions, each with what a good answer must contain. Bad answers from real life are added later.", on: ["cases", "live"] },
+      { name: "More than one try", what: "The same question can get a different answer each time. So ask it a few times and count how often it's right.", on: ["run"] },
+      { name: "Exact checks", what: "Is the price right? Is the form valid? A simple program can check this: fast, cheap and always the same.", on: ["code", "path"] },
+      { name: "Model as judge", what: "Another model reads the rest and answers one yes-or-no question. Compare it with people first: judges often like long answers.", on: ["judge", "calibrate", "unfair"] },
+      { name: "Compare", what: "One score says little. Look at the difference from the old version, in total and for each group of users.", on: ["why", "compare", "groups", "gate"] },
+    ],
+  },
   anti: { title: "Try three and ship", build: buildAnti },
   guide: {
     useWhen: [

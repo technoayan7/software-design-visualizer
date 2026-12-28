@@ -4,7 +4,7 @@ import type { PatternConfig, PatternDefinition, SimStep } from "./types";
 
 const TEXTS = ["common", "rare", "hindi"] as const;
 
-/** What the tiny tokenizer in the code listing really does with each text. */
+/** What a tiny tokenizer really does with each text. */
 const EXAMPLES = {
   common: { text: "the chat", pieces: "the · c · h · at", ids: "257 99 104 258", count: 4 },
   rare: { text: "the hatchet", pieces: "the·h·at·c·h·e·t", ids: "257 104 258 99 104 101 116", count: 7 },
@@ -223,7 +223,6 @@ function buildAnti(): SimStep[] {
     title: "“One word is one token”",
     narrative: "The app counts words to plan its costs. A message of **900 words** should be 900 tokens.",
     insight: "It sounds right, and in a quick test nobody notices.",
-    code: "count",
     active: ["you", "app"],
     packet: { edge: "you-app", label: "900 words" },
   });
@@ -235,7 +234,6 @@ function buildAnti(): SimStep[] {
     title: "The real number is higher",
     narrative: "English needs about 4 tokens for 3 words, so 900 words are about **1,200 tokens**. The bill is a third higher than planned.",
     insight: "You are billed by the tokenizer's count, not by yours.",
-    code: "real",
     active: ["app", "model", "bill"],
     packet: { edge: "app-model", label: "1,200 tokens", tone: "warning" },
     traffic: [{ edge: "model-bill", label: "1,200 in", tone: "warning", delay: 0.6 }],
@@ -248,7 +246,6 @@ function buildAnti(): SimStep[] {
     title: "A user writes in Hindi",
     narrative: "Another 900 words, but this time each word needs about 4 tokens (for example). The app still says 900. It's **3,600**.",
     insight: "The gap depends on the language and on the model, so no single factor can fix the guess.",
-    code: "language",
     active: ["you", "app", "model", "bill"],
     packet: { edge: "you-app", label: "900 words" },
     traffic: [
@@ -264,7 +261,6 @@ function buildAnti(): SimStep[] {
     title: "A long chat gets expensive",
     narrative: "Each turn adds 2,000 tokens, so the app plans 20 × 2,000 = 40,000. But every turn sends the **whole chat** again: 2,000 + 4,000 + … + 40,000 = **420,000**.",
     insight: "Twice as many turns cost about four times as much input, unless you shorten or cache the old part.",
-    code: "resend",
     active: ["app", "model", "bill"],
     packet: { edge: "app-model", label: "turn 1", tone: "warning" },
     traffic: ["turns 1–2", "turns 1–3", "turns 1–20"].map((label, i) => ({ edge: "app-model", label, tone: i === 2 ? ("danger" as const) : ("warning" as const), delay: 0.3 * (i + 1) })),
@@ -278,7 +274,6 @@ function buildAnti(): SimStep[] {
     title: "“It fits”, and then it doesn't",
     narrative: "A user uploads a book of 160,000 words. The app says it fits into 200,000 tokens. Really it's about **213,000**, so the request is refused.",
     insight: "Money is one half of the problem. The other half is errors that only your longest, most serious users see.",
-    code: "refused",
     active: ["app", "model"],
     packet: { edge: "app-model", label: "a whole book", tone: "danger" },
     traffic: [
@@ -309,7 +304,16 @@ export const tokens: PatternDefinition = {
   defaultConfig: { text: "common", letters: false, long: false },
   build,
   layout: "auto",
-  snippets: () => import("./snippets/tokens"),
+  theory: {
+    picture: "Like building with toy bricks: a box of fixed shapes is enough to build any word.",
+    ideas: [
+      { name: "Token", what: "A small piece of text: a whole common word, or part of a rare one. In English, 4 tokens are about 3 words.", on: ["cut"] },
+      { name: "Tokenizer", what: "It cuts text with a fixed list of pieces. The list is learned once: start with single bytes, then glue together the pair that comes up most, again and again.", on: ["start", "merge", "learn"] },
+      { name: "Numbers, not letters", what: "Each piece has a number, and the model only sees the numbers. That's why it can miscount the letters in a word.", on: ["numbers", "back"] },
+      { name: "You pay per token", what: "Both sides count: the text you send and the answer you get back.", on: ["bill"] },
+      { name: "Context window", what: "The most tokens a model can handle at once. The rules, the chat so far and the answer must all fit in it.", on: ["window"] },
+    ],
+  },
   anti: { title: "Count words and hope it fits", build: buildAnti },
   guide: {
     useWhen: [

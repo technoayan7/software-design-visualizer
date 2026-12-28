@@ -170,7 +170,6 @@ function buildAnti(): SimStep[] {
     title: "“The window is big, put it all in”",
     narrative: "The model can read a million tokens, so the app sends **everything**: the whole handbook, every message, every field of the order.",
     insight: "It *fits*. That doesn't mean it *helps*.",
-    code: "all",
     active: ["docs", "history", "orders", "llm"],
     packet: { edge: "docs-llm", label: "90,000", tone: "warning" },
     traffic: [
@@ -185,7 +184,6 @@ function buildAnti(): SimStep[] {
     title: "Slow and expensive",
     narrative: "Tara waits **11 seconds** for the first word. And you pay for 123,630 tokens, again, with each of her questions.",
     insight: "The model reads the whole pile every single time, even for *“thanks!”*.",
-    code: "cost",
     active: ["tara", "llm"],
     packet: { edge: "tara-llm", label: "hello?", tone: "warning" },
   });
@@ -195,7 +193,6 @@ function buildAnti(): SimStep[] {
     title: "The right line is lost in the middle",
     narrative: "The painting day **is** in there, between part numbers and old prices. The model misses it and writes: *“I have no information about the painting.”*",
     insight: "The more text, the worse a model finds one small fact in it. People call this **context rot**.",
-    code: "middle",
     active: ["orders", "llm"],
     packet: { edge: "orders-llm", label: "14 May (missed)", tone: "danger" },
   });
@@ -205,7 +202,6 @@ function buildAnti(): SimStep[] {
     title: "An old page wins",
     narrative: "The handbook still has the rule from 2025: *“7 days to change the colour.”* The model finds that one first and promises it to Tara.",
     insight: "Nobody decided which page counts, so chance did.",
-    code: "old",
     active: ["docs", "tara", "llm"],
     packet: { edge: "docs-llm", label: "7 days (2025)", tone: "danger" },
     traffic: [{ edge: "tara-llm", label: "you have 7 days", tone: "danger", reverse: true, delay: 0.7 }],
@@ -217,7 +213,6 @@ function buildAnti(): SimStep[] {
     title: "The pile falls off the desk",
     narrative: "In a longer chat even the big window is **full**. The app cuts off the oldest part, and that's where the shop's rules were. From now on the assistant promises anything.",
     insight: "Something always has to go. Better if you choose it than if it just falls off.",
-    code: "full",
     active: ["history", "llm"],
     packet: { edge: "history-llm", label: "no more room", tone: "danger" },
   });
@@ -235,7 +230,16 @@ export const contextEngineering: PatternDefinition = {
   defaultConfig: { lost: false, clash: false, clock: false },
   build,
   layout: "auto",
-  snippets: () => import("./snippets/contextEngineering"),
+  theory: {
+    picture: "Like a small desk: you can only use what lies on it, and a full desk slows you down.",
+    ideas: [
+      { name: "Context window", what: "Everything the model reads for one answer: rules, pages, chat and question. What isn't in there doesn't exist for it.", on: ["desk", "answer", "look"] },
+      { name: "Less is better", what: "More text costs more and hides the line that matters. Add only the pages and fields that help with this step.", on: ["fetch", "trim", "clash"] },
+      { name: "Compaction", what: "Old messages become a short summary, and the last few stay word for word. Keep things like order numbers outside the summary.", on: ["compact", "pin"] },
+      { name: "Order", what: "What never changes comes first, and the question comes last.", on: ["rules", "last"] },
+      { name: "Prompt caching", what: "The provider can reuse the start of a prompt if it's exactly the same. That's cheaper and faster, but one changed letter ends it.", on: ["cache"] },
+    ],
+  },
   anti: { title: "Put everything in", build: buildAnti },
   guide: {
     useWhen: [

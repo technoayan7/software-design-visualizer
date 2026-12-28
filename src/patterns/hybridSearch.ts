@@ -185,7 +185,6 @@ function buildAnti(): SimStep[] {
     title: "One search for everything",
     narrative: "The app turns Lin's sentence into numbers, as it is, and looks for the **nearest** pages. That's all.",
     insight: "It's a fine first version. Many teams stop here.",
-    code: "one",
     active: ["lin", "app", "meaning"],
     packet: { edge: "lin-app", label: "W200 shows E18" },
     traffic: [{ edge: "app-meaning", label: "as it is", delay: 0.7 }],
@@ -196,7 +195,6 @@ function buildAnti(): SimStep[] {
     title: "Close, but another code",
     narrative: "The nearest page is about **E13**: *“water runs in and doesn't stop”*. In numbers, E13 and E18 are almost the same thing.",
     insight: "Nearness in meaning is great for ideas and bad for exact names.",
-    code: "near",
     active: ["app", "meaning"],
     packet: { edge: "app-meaning", label: "p. 17: E13", tone: "danger", reverse: true },
   });
@@ -206,7 +204,6 @@ function buildAnti(): SimStep[] {
     title: "A clear answer to another problem",
     narrative: "The model believes its pages and writes: *“Close the water tap and call us.”* Lin's problem was the opposite: the water can't get **out**.",
     insight: "The model did its job well. It was given the wrong page.",
-    code: "wrong",
     active: ["meaning", "llm"],
     packet: { edge: "meaning-llm", label: "3 wrong pages", tone: "danger" },
   });
@@ -216,7 +213,6 @@ function buildAnti(): SimStep[] {
     title: "“And how do I clean it?”",
     narrative: "Lin asks further. The search gets just these words, without the chat before them. It finds page 3: how to wipe the **glass door**.",
     insight: "A search has no memory. Somebody has to tell it what *it* means.",
-    code: "it",
     active: ["lin", "app", "meaning"],
     packet: { edge: "lin-app", label: "clean it?", tone: "warning" },
     traffic: [{ edge: "app-meaning", label: "clean it?", tone: "danger", delay: 0.7 }],
@@ -227,7 +223,6 @@ function buildAnti(): SimStep[] {
     title: "A repair visit for a blocked filter",
     narrative: "Lin calls the repair service. A technician drives 40 km to turn a small filter. The answer was on **page 41** the whole time.",
     insight: "The team now wants a bigger model. It would get the same wrong pages.",
-    code: "visit",
     active: ["lin"],
   });
   return s.steps;
@@ -244,7 +239,16 @@ export const hybridSearch: PatternDefinition = {
   defaultConfig: { follow: false, secret: false, nothing: false },
   build,
   layout: "auto",
-  snippets: () => import("./snippets/hybridSearch"),
+  theory: {
+    picture: "Like asking two librarians: one knows every word in the books, the other knows what they're about.",
+    ideas: [
+      { name: "Rewriting the question", what: "*“And how do I clean it?”* tells a search nothing. A small model first turns it into a full question.", on: ["ask", "rewrite", "again"] },
+      { name: "Word search", what: "It finds pages with exactly these words. Best for codes, names and part numbers. The usual method is called **BM25**.", on: ["words"] },
+      { name: "Meaning search", what: "It finds pages about the same thing, even in other words. It's weak at codes, because two codes look nearly the same to it.", on: ["meaning"] },
+      { name: "Fusion", what: "The two lists have different scores, so only the **places** count. A page near the top of both lists wins.", on: ["fuse"] },
+      { name: "Reranker", what: "A slower model that reads the question together with each page. It only gets the best ten, so it stays affordable.", on: ["rerank", "weak"] },
+    ],
+  },
   anti: { title: "Only search by meaning", build: buildAnti },
   guide: {
     useWhen: [

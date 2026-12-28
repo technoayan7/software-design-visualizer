@@ -41,7 +41,7 @@ function resolveLang(source: CodeSource | null, preferred: Lang): Lang {
 interface Props {
   /** `null` while loading. */
   source: CodeSource | "failed" | null;
-  codeTag: string;
+  codeTag?: string;
   lang: Lang;
   onLangChange: (lang: Lang) => void;
   accent: string;
@@ -57,7 +57,7 @@ export function CodePanel({ source: loaded, codeTag, lang: preferred, onLangChan
   const tabs = tabsFor(source);
   const lang = resolveLang(source, preferred);
   const parsed = all ? all[lang] : EMPTY;
-  const activeLine = parsed.tags[codeTag] ?? -1;
+  const activeLine = parsed.tags[codeTag ?? ""] ?? -1;
   const scrollRef = useRef<HTMLDivElement>(null);
   const tagByLine = useMemo(() => new Map(Object.entries(parsed.tags).map(([tag, line]) => [line, tag])), [parsed]);
   const [copied, setCopied] = useState(false);

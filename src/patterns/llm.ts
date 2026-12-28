@@ -4,7 +4,7 @@ import type { PatternConfig, PatternDefinition, SimStep, StackLayer } from "./ty
 
 const TEMPERATURES = ["low", "normal", "high"] as const;
 
-/** Same numbers as the code listing: counts 7, 2 and 1, dice 0.6. */
+/** The chances come from counting: 7, 2 and 1 times. The dice shows 0.6. */
 const HEAT = {
   low: { value: "0.2", blue: "99.8%", clear: "0.2%", grey: "0%", first: "blue", second: "today", anna: "49%", mia: "2%" },
   normal: { value: "1", blue: "70%", clear: "20%", grey: "10%", first: "blue", second: "today", anna: "40%", mia: "20%" },
@@ -246,7 +246,6 @@ function buildAnti(): SimStep[] {
     title: "Write every answer yourself",
     narrative: "Before LLMs, a chatbot was often a table: a question on the left, a ready answer on the right. This one has **3** rows.",
     insight: "Every answer is checked by a person, so the bot never makes anything up. That's its strong side.",
-    code: "table",
     active: ["bot", "table"],
   });
 
@@ -256,7 +255,6 @@ function buildAnti(): SimStep[] {
     title: "The exact question works",
     narrative: "You ask `how is the sky?`. The row exists, so the answer comes at once.",
     insight: "It only copies. It has no idea what a sky is.",
-    code: "match",
     active: ["you", "bot", "table"],
     packet: { edge: "you-bot", label: "how is the sky?" },
     traffic: [{ edge: "bot-table", label: "row 1", tone: "success", reverse: true, delay: 0.5 }, { edge: "you-bot", label: "it's blue", tone: "success", reverse: true, delay: 0.9 }],
@@ -269,7 +267,6 @@ function buildAnti(): SimStep[] {
     title: "Other words, no answer",
     narrative: "Someone asks `what does the sky look like?`. It's the same question, but no row has these words: **I don't understand**.",
     insight: "There are endless ways to ask one thing, and each needs its own row.",
-    code: "miss",
     active: ["you", "bot", "table"],
     packet: { edge: "you-bot", label: "…look like?" },
     traffic: [{ edge: "bot-table", label: "no row", tone: "danger", reverse: true, delay: 0.5 }, { edge: "you-bot", label: "no answer", tone: "danger", reverse: true, delay: 0.9 }],
@@ -281,7 +278,6 @@ function buildAnti(): SimStep[] {
     title: "So you add more rows",
     narrative: "The team writes **5,000** more rows. The bot now answers 6 of 10 questions, and every change of the opening hours means editing dozens of rows.",
     insight: "The work grows with every question, but the gaps never close.",
-    code: "grow",
     active: ["table"],
     packet: { edge: "bot-table", label: "+5,000 rows", tone: "warning" },
   });
@@ -293,7 +289,6 @@ function buildAnti(): SimStep[] {
     title: "A real sentence breaks it",
     narrative: "`Is it nice outside, and are you open?` Two questions in one. There's no row for that, and there never will be. The customer calls the hotline.",
     insight: "Ready answers can't be combined. An LLM builds a new sentence one token at a time, so it can answer things nobody wrote down.",
-    code: "end",
     active: ["you", "bot"],
     packet: { edge: "you-bot", label: "two questions" },
     traffic: [{ edge: "you-bot", label: "no answer", tone: "danger", reverse: true, delay: 0.7 }],
@@ -321,7 +316,16 @@ export const llm: PatternDefinition = {
   defaultConfig: { temperature: "normal", fact: false, fresh: false },
   build,
   layout: "auto",
-  snippets: () => import("./snippets/llm"),
+  theory: {
+    picture: "Like the next-word suggestions on your phone, but from a model that has read far more.",
+    ideas: [
+      { name: "One token at a time", what: "The model does one thing: it reads the text so far and gives every possible next token a **chance**.", on: ["train", "tokens", "chances"] },
+      { name: "Attention", what: "Every word looks back at the others to see which ones matter to it. So *it* can find out what it stands for. Many layers do this, one after another.", on: ["look", "layers"] },
+      { name: "Temperature", what: "One token is picked by chance. With a low temperature it's nearly always the most likely one. A high temperature brings more surprises.", on: ["pick", "temperature"] },
+      { name: "The loop", what: "The new token is added, and the model reads everything again. This goes on until it picks an end token.", on: ["add", "repeat", "stop"] },
+      { name: "Likely isn't true", what: "It writes what sounds likely. If it never learned a fact, it may invent one. That's a **hallucination**.", on: ["guess"] },
+    ],
+  },
   anti: { title: "A table of ready answers", build: buildAnti },
   guide: {
     useWhen: [

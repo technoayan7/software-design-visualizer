@@ -181,7 +181,6 @@ function buildAnti(): SimStep[] {
     title: "“Please tell me the order”",
     narrative: "The app asks in plain words: *“What does the customer want?”* It says nothing about the **shape** of the answer.",
     insight: "It works in the first five tries, and that's the trap.",
-    code: "ask",
     active: ["omar", "app", "llm"],
     packet: { edge: "omar-app", label: "2 large veg …" },
     traffic: [{ edge: "app-llm", label: "what's the order?", delay: 0.7 }],
@@ -193,7 +192,6 @@ function buildAnti(): SimStep[] {
     title: "A very friendly answer",
     narrative: "The model writes: *“Sure! For 12 Park Street: 2 large veg pizzas, no onions. Yum!”* Nice for people. For a program it's just a pile of letters.",
     insight: "Every answer looks a little different, because nobody asked for a fixed shape.",
-    code: "text",
     active: ["app", "llm"],
     packet: { edge: "app-llm", label: "Sure! For 12 …", tone: "warning", reverse: true },
   });
@@ -204,7 +202,6 @@ function buildAnti(): SimStep[] {
     title: "The first number wins",
     narrative: "The code takes the **first number** it finds as the quantity. The first number is **12**, from *12 Park Street*.",
     insight: "Reading free text with small tricks works until the words change their order.",
-    code: "cut",
     active: ["app"],
   });
 
@@ -214,7 +211,6 @@ function buildAnti(): SimStep[] {
     title: "Twelve pizzas are baked",
     narrative: "Nobody checks if twelve makes sense. The kitchen system takes the order, and the ovens are full for half an hour.",
     insight: "A strange number should have stopped here. A simple *“10 at most”* would have been enough.",
-    code: "send",
     active: ["app", "kitchen"],
     packet: { edge: "app-kitchen", label: "12 large veg", tone: "danger" },
   });
@@ -225,7 +221,6 @@ function buildAnti(): SimStep[] {
     title: "A new model, a new greeting",
     narrative: "Next month the provider updates the model. It now writes *“Two”* instead of *“2”*. The code finds **no number at all**, and every order fails.",
     insight: "Your program depended on the mood of a text. It should depend on a form.",
-    code: "break",
     active: ["app", "llm"],
     packet: { edge: "app-llm", label: "Two large …", tone: "danger", reverse: true },
   });
@@ -243,7 +238,15 @@ export const toolCalling: PatternDefinition = {
   defaultConfig: { wrong: false, missing: false, slow: false },
   build,
   layout: "auto",
-  snippets: () => import("./snippets/toolCalling"),
+  theory: {
+    picture: "Like a waiter with an order form: guests talk freely, and the kitchen gets something it can read.",
+    ideas: [
+      { name: "Schema", what: "A form with named fields and their types, such as *size* or *quantity*. The model fills it in and doesn't write free text.", on: ["ask", "schema", "fill"] },
+      { name: "Tool call", what: "The model names a tool and fills in its fields. That's only a wish: **your program** does the real action.", on: ["run", "say"] },
+      { name: "Right form, wrong value", what: "A schema checks the shape, not the sense. A number can be valid and still be far too high, so check the values too.", on: ["check", "retry", "missing"] },
+      { name: "Do it only once", what: "A tool may not answer. Set a time limit, and send the same **idempotency key** when you try again, so nothing is ordered twice.", on: ["timeout", "key"] },
+    ],
+  },
   anti: { title: "Read the answer with tricks", build: buildAnti },
   guide: {
     useWhen: [
