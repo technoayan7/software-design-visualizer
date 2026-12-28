@@ -310,7 +310,7 @@ export interface Idea {
   name: string;
   /** Two or three short sentences. Markdown-ish: `code`, **bold**, *em*. */
   what: string;
-  /** The `codeTag` of every step that shows this idea: it lights up while they play. */
+  /** The `codeTag` of every step that shows this idea: it lights up while they play. In the version without the pattern, a step points at the idea that would have helped. */
   on: string[];
 }
 

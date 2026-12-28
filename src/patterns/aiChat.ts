@@ -247,6 +247,7 @@ function buildAnti(): SimStep[] {
     title: "Six seconds of nothing",
     narrative: "The server waits until the **whole answer** is ready. Lina looks at an empty page for **6 seconds** and wonders if it's broken.",
     insight: "The first word was ready after half a second. Nobody showed it to her.",
+    code: "stream",
     active: ["browser", "api", "gpu1"],
     packet: { edge: "browser-api", label: "plan 2 days" },
     traffic: [
@@ -262,6 +263,7 @@ function buildAnti(): SimStep[] {
     title: "Twenty people, one chair",
     narrative: "20 people press Send in the same second. The model takes them **one by one**, while most of the GPU has nothing to do.",
     insight: "A GPU is built to do many things at once. Serving one person is like driving an empty bus.",
+    code: "batch",
     active: ["others", "api", "gpu1"],
     packet: { edge: "others-api", label: "19 questions", tone: "warning" },
     traffic: [{ edge: "api-gpu1", label: "just one", delay: 0.7 }],
@@ -273,6 +275,7 @@ function buildAnti(): SimStep[] {
     title: "Number ten waits a minute",
     narrative: "Each person waits for all the people before. The tenth gets an answer after **60 seconds**, and the twentieth would need 120.",
     insight: "Nobody is told about the line, and nothing keeps it short.",
+    code: "batch",
     active: ["others", "api", "gpu1"],
     packet: { edge: "others-api", label: "still waiting", tone: "danger" },
   });
@@ -283,6 +286,7 @@ function buildAnti(): SimStep[] {
     title: "Ten people get an error",
     narrative: "After 60 seconds the browser side **gives up**. The model doesn't know that. It goes on and writes ten answers for people who are gone.",
     insight: "There's no way to stop the model, so the most expensive machine works for nobody.",
+    code: "limit",
     active: ["others", "api", "gpu1"],
     packet: { edge: "others-api", label: "timed out", tone: "danger", reverse: true },
     traffic: [{ edge: "api-gpu1", label: "for nobody", tone: "danger", reverse: true, delay: 0.6 }],
@@ -296,6 +300,7 @@ function buildAnti(): SimStep[] {
     title: "They all press Send again",
     narrative: "Ten more requests join the line, so 20 questions now cost **180 seconds**. More people come, and the one web server **falls over** with all open requests.",
     insight: "Slow answers create retries, and retries make it slower. That's how a busy hour becomes an outage.",
+    code: "limit",
     active: ["browser", "others", "api"],
     packet: { edge: "others-api", label: "again!", tone: "danger" },
     traffic: [

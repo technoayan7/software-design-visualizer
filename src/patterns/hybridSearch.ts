@@ -185,6 +185,7 @@ function buildAnti(): SimStep[] {
     title: "One search for everything",
     narrative: "The app turns Lin's sentence into numbers, as it is, and looks for the **nearest** pages. That's all.",
     insight: "It's a fine first version. Many teams stop here.",
+    code: "words",
     active: ["lin", "app", "meaning"],
     packet: { edge: "lin-app", label: "W200 shows E18" },
     traffic: [{ edge: "app-meaning", label: "as it is", delay: 0.7 }],
@@ -195,6 +196,7 @@ function buildAnti(): SimStep[] {
     title: "Close, but another code",
     narrative: "The nearest page is about **E13**: *“water runs in and doesn't stop”*. In numbers, E13 and E18 are almost the same thing.",
     insight: "Nearness in meaning is great for ideas and bad for exact names.",
+    code: "words",
     active: ["app", "meaning"],
     packet: { edge: "app-meaning", label: "p. 17: E13", tone: "danger", reverse: true },
   });
@@ -204,6 +206,7 @@ function buildAnti(): SimStep[] {
     title: "A clear answer to another problem",
     narrative: "The model believes its pages and writes: *“Close the water tap and call us.”* Lin's problem was the opposite: the water can't get **out**.",
     insight: "The model did its job well. It was given the wrong page.",
+    code: "rerank",
     active: ["meaning", "llm"],
     packet: { edge: "meaning-llm", label: "3 wrong pages", tone: "danger" },
   });
@@ -213,6 +216,7 @@ function buildAnti(): SimStep[] {
     title: "“And how do I clean it?”",
     narrative: "Lin asks further. The search gets just these words, without the chat before them. It finds page 3: how to wipe the **glass door**.",
     insight: "A search has no memory. Somebody has to tell it what *it* means.",
+    code: "ask",
     active: ["lin", "app", "meaning"],
     packet: { edge: "lin-app", label: "clean it?", tone: "warning" },
     traffic: [{ edge: "app-meaning", label: "clean it?", tone: "danger", delay: 0.7 }],
@@ -223,6 +227,7 @@ function buildAnti(): SimStep[] {
     title: "A repair visit for a blocked filter",
     narrative: "Lin calls the repair service. A technician drives 40 km to turn a small filter. The answer was on **page 41** the whole time.",
     insight: "The team now wants a bigger model. It would get the same wrong pages.",
+    code: "words",
     active: ["lin"],
   });
   return s.steps;

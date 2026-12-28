@@ -180,10 +180,13 @@ test("an AI lesson shows its ideas in place of code", async ({ page }) => {
   await expect(counter(page)).toHaveText(/^step 4\//);
   await expect(theory.locator("[aria-current]")).toContainText("Retrieval");
 
-  // The version without it shows none of these ideas: they can only be read.
+  // Without it, each mistake lights the idea that would have helped.
   await page.keyboard.press("a");
-  await expect(theory.getByRole("button", { name: /^Show in the animation/ })).toHaveCount(0);
-  await expect(theory).toContainText("Retrieval");
+  await expect(theory).toContainText("The ideas that are missing here");
+  await expect(theory.locator("[aria-current]")).toContainText(/^Retrieval.*Missing here/);
+  await theory.getByRole("button", { name: "Show in the animation: Grounded answer" }).click();
+  await expect(counter(page)).toHaveText(/^step 3\//);
+  await expect(theory.locator("[aria-current]")).toContainText(/^Grounded answer.*Missing here/);
 });
 
 test("on a phone, an AI lesson has a Theory tab", async ({ page }) => {
@@ -192,6 +195,16 @@ test("on a phone, an AI lesson has a Theory tab", async ({ page }) => {
   await expect(page.getByRole("tab", { name: "Code" })).toHaveCount(0);
   await page.getByRole("tab", { name: "Theory" }).click();
   await expect(page.getByRole("region", { name: "Theory" })).toContainText("open-book exam");
+});
+
+test("side by side, every light has its own glow", async ({ page }) => {
+  await openLesson(page, "/lessons/rag?step=4"); // Asha asks: the same line in both diagrams
+  await page.keyboard.press("s");
+  await expect(page.getByRole("application")).toHaveCount(2);
+  const glows = page.locator(".react-flow radialGradient");
+  await expect.poll(() => glows.count()).toBeGreaterThan(1);
+  const ids = await glows.evaluateAll((all) => all.map((g) => g.id));
+  expect(new Set(ids).size).toBe(ids.length);
 });
 
 test("split compare shows two stages with coupling scores", async ({ page }) => {

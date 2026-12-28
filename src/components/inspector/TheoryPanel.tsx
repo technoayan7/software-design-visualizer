@@ -13,11 +13,13 @@ interface Props {
   /** What the steps on stage are about: only these ideas can be shown. */
   shown: ReadonlySet<string | undefined>;
   accent: string;
+  /** The version without the pattern: the lit idea is the one that would have helped. */
+  anti: boolean;
   onShow: (tags: readonly string[]) => void;
 }
 
 /** The ideas behind a lesson in simple words, where other lessons have their code. */
-export function TheoryPanel({ theory, codeTag, shown, accent, onShow }: Props) {
+export function TheoryPanel({ theory, codeTag, shown, accent, anti, onShow }: Props) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const activeRef = useRef<HTMLLIElement>(null);
   const current = theory.ideas.findIndex((idea) => codeTag && idea.on.includes(codeTag));
@@ -35,7 +37,7 @@ export function TheoryPanel({ theory, codeTag, shown, accent, onShow }: Props) {
     <section aria-label="Theory" className="flex min-h-0 flex-1 flex-col">
       <header className="flex items-center gap-2 border-b border-zinc-800/80 px-4 py-2.5 text-[13px] font-medium text-zinc-200 max-lg:hidden">
         <Shapes size={14} color={ink(accent)} className="shrink-0" aria-hidden />
-        The ideas in simple words
+        {anti ? "The ideas that are missing here" : "The ideas in simple words"}
       </header>
       <div ref={scrollRef} data-arrow-scroll className="scroll-thin relative min-h-0 flex-1 overflow-y-auto px-2 py-3">
         <p className="px-3 pb-2.5 text-[14.5px] leading-relaxed text-zinc-200">{explained(theory.picture, accent, seen)}</p>
@@ -62,6 +64,7 @@ export function TheoryPanel({ theory, codeTag, shown, accent, onShow }: Props) {
                     ) : (
                       name
                     )}
+                    {active && anti && <span className="ml-2 rounded-full border border-current px-2 py-px text-[11px] font-medium">Missing here</span>}
                   </h4>
                   <p className="mt-0.5 text-[13.5px] leading-relaxed text-zinc-300">{explained(what, accent, seen)}</p>
                 </div>

@@ -177,6 +177,7 @@ function buildAnti(): SimStep[] {
     title: "“Let them talk it over”",
     narrative: "The team invents three characters: a researcher, a planner and a writer. They get one shared chat and may all talk to each other. **Nobody leads.**",
     insight: "It looks like a small company. But job titles don't make a plan.",
+    code: "ask",
     active: ["one", "two", "three"],
     packet: { edge: "ben-one", label: "which hall?" },
     traffic: [
@@ -191,6 +192,7 @@ function buildAnti(): SimStep[] {
     title: "Very polite, no result",
     narrative: "*“Great idea!” “I agree!” “Shall we start?”* After 46 messages nobody has opened a website. And each message is read **again by all three**.",
     insight: "Every new message makes everybody's next step more expensive.",
+    code: "brief",
     active: ["one", "two", "three"],
     packet: { edge: "one-two", label: "great idea!", tone: "warning" },
     traffic: [
@@ -215,6 +217,7 @@ function buildAnti(): SimStep[] {
     title: "Everybody waits for somebody",
     narrative: "Who writes the answer? B waits for C, C for A, and A for B. The run ends only because the **money limit** is reached.",
     insight: "If nobody is the last one, nobody ever is.",
+    code: "ask",
     active: ["one", "two", "three"],
     packet: { edge: "two-three", label: "your turn", tone: "warning" },
     traffic: [{ edge: "one-three", label: "your turn", tone: "warning", reverse: true, delay: 0.5 }],
@@ -225,6 +228,7 @@ function buildAnti(): SimStep[] {
     title: "Where was the mistake?",
     narrative: "Ben gets a wrong price after 25 minutes. The developers read 90 messages and still can't say **which step** went wrong.",
     insight: "There were no steps. That's the problem.",
+    code: "chain",
     active: ["ben"],
     packet: { edge: "ben-one", label: "€450?", tone: "danger", reverse: true },
   });

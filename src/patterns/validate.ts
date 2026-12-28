@@ -103,6 +103,10 @@ function checkTheory(def: PatternDefinition, { picture, ideas }: LessonTheory, e
       used.add(tag);
     }
   }
+  // Each mistake points at the idea that is missing there; a step where nothing goes wrong yet has none.
+  const mistakes = def.anti.build(def.defaultConfig).flatMap((step) => step.codeTag ?? []);
+  if (mistakes.length < 3) errors.push(`${at}: only ${mistakes.length} steps without the pattern point at a missing idea (at least 3)`);
+  for (const tag of mistakes) if (!used.has(tag)) errors.push(`${at}: "${tag}" in the version without the pattern belongs to no idea`);
 }
 
 function checkListings(track: Track, snippets: PatternSnippets, errors: string[]) {

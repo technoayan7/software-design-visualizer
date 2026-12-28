@@ -40,7 +40,7 @@ export function Inspector(props: Props) {
   const { lesson, source, theory, step, shown, index, total, lang, onLangChange, accent, fileName, anti, onSeekTag, compact, insightLabel, guide, interview, track, onSelectPattern, next } = props;
   const [tab, setTab] = useState<Tab>("narrative");
   const reference = theory ? (
-    <TheoryPanel theory={theory} codeTag={step.codeTag} shown={shown} accent={accent} onShow={(tags) => onSeekTag(...tags)} />
+    <TheoryPanel theory={theory} codeTag={step.codeTag} shown={shown} accent={accent} anti={anti} onShow={(tags) => onSeekTag(...tags)} />
   ) : (
     <CodePanel
       source={source}

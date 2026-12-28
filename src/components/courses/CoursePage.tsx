@@ -13,7 +13,7 @@ import { Compare, LessonLinks, Mixup, Question } from "./Boxes";
 import { CodeBlock } from "./CodeBlock";
 import { TopicDiagram } from "./TopicDiagram";
 
-/** The word list explains these two as AI words, but no course here is about AI. */
+/** The word list explains these two as AI words. In the other courses they mean something else: embedding in Go, a temperature in Prometheus. */
 const AI_WORDS = splitTerms("embedding and temperature").flatMap((piece) => piece.entry ?? []);
 
 interface TopicProps {
@@ -28,7 +28,7 @@ function Topic({ course, topic, number, content, isDone }: TopicProps) {
   const { color } = course;
   const { points, mixup, compare, ask, code, diagram } = content;
   // A hard word is marked once in a topic, not in every line.
-  const seen = new Set(AI_WORDS);
+  const seen = new Set(course.id === "ai-engineering" ? [] : AI_WORDS);
   const text = (t: string) => explained(t, color, seen);
   return (
     <article id={topic.id} aria-labelledby={`${topic.id}-name`} className="scroll-mt-6 border-t border-zinc-800 py-9">

@@ -168,6 +168,7 @@ function buildAnti(): SimStep[] {
     title: "Three questions, looks good",
     narrative: "Jonas asks three things that come to mind. The answers sound friendly. *“Much better!”*",
     insight: "People call this a **vibe check**. It's fine for the first hour, and not for a launch.",
+    code: "cases",
     active: ["dev", "app"],
     packet: { edge: "dev-app", label: "hello?" },
     traffic: [{ edge: "dev-app", label: "sounds nice", tone: "success", reverse: true, delay: 0.7 }],
@@ -178,6 +179,7 @@ function buildAnti(): SimStep[] {
     title: "Out to everybody",
     narrative: "The new prompt goes live at once, for **all** guests. There's no number for the old version, so there's nothing to compare it with.",
     insight: "Without a *before*, there's no *better*.",
+    code: "why",
     active: ["app", "live"],
     packet: { edge: "app-live", label: "all guests", tone: "warning" },
   });
@@ -187,6 +189,7 @@ function buildAnti(): SimStep[] {
     title: "Friendly, and wrong",
     narrative: "*“Of course you can bring your dog, we love animals!”* The €15 a night is missing. Nothing crashes, and no alarm goes off. It just **sounds good**.",
     insight: "Normal software fails loudly. AI apps fail politely.",
+    code: "code",
     active: ["live"],
   });
 
@@ -196,6 +199,7 @@ function buildAnti(): SimStep[] {
     title: "The guests find the mistake",
     narrative: "After **nine days**, 31 people argue about their bill. That's how the hotel finds out.",
     insight: "Your users are testing for you now. They didn't sign up for that.",
+    code: "cases",
     active: ["live", "boss"],
     packet: { edge: "live-boss", label: "what's this €15?", tone: "danger" },
   });
@@ -205,6 +209,7 @@ function buildAnti(): SimStep[] {
     title: "One hole closed, another one open",
     narrative: "Jonas adds a sentence about dogs. That's fixed. But now the helper gives the **pool** a price too, and the pool is free. Nobody notices, again.",
     insight: "With each fix the fear grows. In the end, nobody dares to touch the prompt.",
+    code: "why",
     active: ["dev", "app", "live"],
     packet: { edge: "dev-app", label: "one more line", tone: "warning" },
     traffic: [{ edge: "app-live", label: "pool: €15?", tone: "danger", delay: 0.6 }],
