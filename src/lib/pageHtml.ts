@@ -189,7 +189,7 @@ const partsText = (parts: Part[], guide: JourneyGuide) =>
     .join("\n");
 
 /** Only what the page itself shows: the part about tips needs a way to give one. */
-const aboutText = () => lines(el("h2", AUTHOR), ...ABOUT.map((text) => el("p", text)), canSupport && lines(el("h2", "Buy me a coffee"), list(PERKS.map((p) => `${el("strong", p.title)}. ${rich(p.text)}`))));
+const aboutText = () => lines(el("h2", AUTHOR), ...ABOUT.map((text) => el("p", text)), canSupport && lines(el("h2", "Light a star"), list(PERKS.map((p) => `${el("strong", p.title)}. ${rich(p.text)}`))));
 
 /** What is on a page that is neither a lesson nor a course, under its name and description. */
 const VIEW_TEXT: Partial<Record<View, () => string | Promise<string>>> = {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SUPPORT, coffeeUrl, upiUrl } from "./support";
+import { CARD_WAYS, SUPPORT, upiUrl } from "./support";
 
 describe("support", () => {
   it("writes a UPI link that payment apps can read", () => {
@@ -14,6 +14,6 @@ describe("support", () => {
       expect(SUPPORT.upi.id).toMatch(/^[a-zA-Z0-9._-]{2,}@[a-zA-Z][a-zA-Z0-9]+$/);
       expect(SUPPORT.upi.name.trim()).not.toBe("");
     }
-    if (SUPPORT.coffee !== null) expect(coffeeUrl(SUPPORT.coffee)).toMatch(/^https:\/\/buymeacoffee\.com\/[\w.-]+$/);
+    for (const { url } of CARD_WAYS) expect(url).toMatch(/^https:\/\/(buymeacoffee\.com|github\.com\/sponsors)\/[\w.-]+$/);
   });
 });

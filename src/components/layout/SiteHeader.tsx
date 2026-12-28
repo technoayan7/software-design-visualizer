@@ -1,4 +1,4 @@
-import { BookOpen, Coffee, Map as MapIcon, MessageSquareQuote, Route, Shapes, Workflow } from "lucide-react";
+import { BookOpen, Map as MapIcon, MessageSquareQuote, Route, Shapes, Sparkles, Workflow } from "lucide-react";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { SITE_NAME, aboutUrl, coursesUrl, journeysUrl, lessonsUrl, practiceUrl, roadmapUrl } from "../../lib/site";
 import { useTheme } from "../../lib/themeMode";
@@ -13,7 +13,7 @@ const LINKS = [
   { view: "courses", label: "Courses", href: coursesUrl(), icon: BookOpen, phone: false },
   { view: "roadmap", label: "Roadmap", href: roadmapUrl(), icon: MapIcon, phone: false },
   { view: "practice", label: "Practice", href: practiceUrl(), icon: MessageSquareQuote, phone: false },
-  { view: "about", label: "About", href: aboutUrl(), icon: Coffee, phone: false },
+  { view: "about", label: "About", href: aboutUrl(), icon: Sparkles, phone: false },
 ] as const;
 
 /** Top of every page that isn't a lesson. */

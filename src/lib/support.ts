@@ -4,14 +4,16 @@ import { SITE_NAME } from "./site";
  * How readers can support the site. Everything here is public: it's on the page and in the repository.
  * A way that is `null` is not shown, so fill in what you have.
  */
-export const SUPPORT: { upi: UpiAccount | null; coffee: string | null } = {
+export const SUPPORT: { upi: UpiAccount | null; sponsors: string | null; coffee: string | null } = {
   /** Such as `{ id: "name@bank", name: "Name on the account" }`. Take an id without your phone number in it. */
   upi: { id: "ahmad.ayan.1@superyes", name: "Ayan Ahmad" },
-  /** The last part of your Buy Me a Coffee address: "name" for buymeacoffee.com/name. */
+  /** For cards from any country. Your GitHub name, once GitHub has accepted you: github.com/sponsors/name. */
+  sponsors: null,
+  /** Also for cards from any country. The last part of your Buy Me a Coffee address: "name" for buymeacoffee.com/name. */
   coffee: null,
 };
 
-/** People who gave a tip and asked to be named here. The newest comes first. */
+/** People who sent a star and asked to be named here. The newest comes first. */
 export const SUPPORTERS: string[] = [];
 
 export interface UpiAccount {
@@ -19,9 +21,16 @@ export interface UpiAccount {
   name: string;
 }
 
-export const canSupport = SUPPORT.upi !== null || SUPPORT.coffee !== null;
-
 export const coffeeUrl = (name: string) => `https://buymeacoffee.com/${name}`;
+export const sponsorsUrl = (name: string) => `https://github.com/sponsors/${name}`;
+
+/** Ways to pay by card, best one first: GitHub takes nothing from a tip. */
+export const CARD_WAYS = [
+  ...(SUPPORT.sponsors ? [{ name: "GitHub Sponsors", url: sponsorsUrl(SUPPORT.sponsors) }] : []),
+  ...(SUPPORT.coffee ? [{ name: "Buy Me a Coffee", url: coffeeUrl(SUPPORT.coffee) }] : []),
+];
+
+export const canSupport = SUPPORT.upi !== null || CARD_WAYS.length > 0;
 
 /** Opens a UPI app with the payment filled in. Without an amount, the reader types one. The note stays empty for them to write. */
 export const upiUrl = ({ id, name }: UpiAccount, rupees?: number) => `upi://pay?pa=${id}&pn=${encodeURIComponent(name)}&cu=INR${rupees ? `&am=${rupees}.00` : ""}`;
@@ -36,7 +45,7 @@ export const ABOUT = [
 ];
 
 export const PERKS = [
-  { title: "Your name on this page", text: "Write your name in the payment note, and I'll add it to the list below. Without a note, your tip stays private." },
+  { title: "A star with your name", text: "Write your name in the payment note, and I'll put it in the sky below. Without a note, your tip stays private." },
   { title: "A say in the next lesson", text: "Add the topic you want to the note. I build the ones people ask for most first." },
   { title: "A big thank you", text: "There is nothing to unlock: every lesson stays free for everyone, with or without a tip." },
 ];

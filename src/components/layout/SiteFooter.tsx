@@ -25,7 +25,7 @@ export const SiteFooter = () => (
           <>
             {" · "}
             <a href={aboutUrl(true)} className={LINK}>
-              Buy me a coffee
+              Light a star
             </a>
           </>
         )}
