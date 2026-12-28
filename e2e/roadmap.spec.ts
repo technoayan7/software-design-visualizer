@@ -73,7 +73,7 @@ test("a finished lesson gets a tick, and offers the next one of the path", async
   await page.getByRole("link", { name: /^Continue: SOLID Principles Step 3 of/ }).click();
   await expect(page.locator(".react-flow__node").first()).toBeVisible();
   await expect(page).toHaveURL(/\/lessons\/solid\?step=3/);
-  const next = page.getByRole("button", { name: /^Lesson done\. Next: Strategy/ });
+  const next = page.getByRole("link", { name: /^Lesson done\. Next: Strategy/ });
   for (let i = 0; i < 9; i++) await page.keyboard.press("ArrowRight");
   await next.click();
   await expect(heading(page)).toHaveText("Strategy");

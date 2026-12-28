@@ -159,7 +159,7 @@ export default function Practice() {
   };
 
   return (
-    <PracticePage way="questions" title="Interview practice" intro="One question at a time. Answer it yourself, then compare. Missed ones come back tomorrow, the others after a week.">
+    <PracticePage way="practice" title="Interview practice" intro="One question at a time. Answer it yourself, then compare. Missed ones come back tomorrow, the others after a week.">
       <div className="mb-6 mt-8 flex flex-wrap items-end gap-x-6 gap-y-4">
         <fieldset>
           <legend className="mb-1.5 text-[14px] font-medium text-zinc-400">Level</legend>

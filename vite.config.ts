@@ -1,41 +1,42 @@
 /// <reference types="vitest/config" />
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { defineConfig, type Plugin } from "vite";
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { createServer, defineConfig, type Plugin, type ViteDevServer } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
-import { ALL_PAGES, VIEW_INFO, coursePage, lessonPage, pageAt, type PageInfo } from "./src/lib/pages.ts";
-import { SITE_NAME } from "./src/lib/site.ts";
 
 /** The site's address, without a slash at the end. Vercel provides it at build time; elsewhere, set SITE_URL. */
 const vercelHost = process.env.VERCEL_PROJECT_PRODUCTION_URL;
 const SITE = (process.env.SITE_URL ?? (vercelHost ? `https://${vercelHost}` : "")).replace(/\/$/, "");
 
-const escape = (text: string) => text.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+type PageHtml = typeof import("./src/lib/pageHtml.ts");
+const loadPageHtml = async (server: ViteDevServer) => (await server.ssrLoadModule("/src/lib/pageHtml.ts")) as PageHtml;
 
-/** Title, description and link-preview tags of one page. */
-function headOf(page: PageInfo | null): string {
-  if (!page) return `<title>Page not found · ${SITE_NAME}</title>\n    <meta name="robots" content="noindex" />`;
-  const meta = (key: "name" | "property", id: string, content: string) => `<meta ${key}="${id}" content="${escape(content)}" />`;
-  return [
-    `<title>${escape(page.title)}</title>`,
-    meta("name", "description", page.description),
-    ...(SITE ? [`<link rel="canonical" href="${SITE}${page.path}" />`, meta("property", "og:url", SITE + page.path)] : []),
-    meta("property", "og:type", "website"),
-    meta("property", "og:site_name", SITE_NAME),
-    meta("property", "og:title", page.title),
-    meta("property", "og:description", page.description),
-    meta("property", "og:image", SITE + page.image),
-    meta("property", "og:image:width", "1200"),
-    meta("property", "og:image:height", "630"),
-    meta("name", "twitter:card", "summary_large_image"),
-  ].join("\n    ");
+/**
+ * The day each file last changed, from Git. Vercel only fetches the newest commits. In the oldest of those, every file looks new,
+ * so it doesn't count: a file that didn't change since then has no day here, and not a wrong one.
+ */
+function lastChanges(root: string): Map<string, string> {
+  const days = new Map<string, string>();
+  const git = (...args: string[]) => execFileSync("git", args, { cwd: root, encoding: "utf8", maxBuffer: 1 << 28, stdio: ["ignore", "pipe", "ignore"] });
+  try {
+    const cutAt = join(root, git("rev-parse", "--git-path", "shallow").trim());
+    const oldest = existsSync(cutAt) ? readFileSync(cutAt, "utf8") : "";
+    for (const commit of git("log", "--format=@%H %cs", "--name-only", "--", "src/patterns", "src/courses/content").split("@").slice(1)) {
+      const [first, ...files] = commit.split("\n").filter(Boolean);
+      const [hash, day] = first.split(" ");
+      if (!oldest.includes(hash)) for (const file of files) if (!days.has(file)) days.set(file, day);
+    }
+  } catch {
+    // Built from a copy without Git: the sitemap works without days.
+  }
+  return days;
 }
 
-const HEAD = "<!--page-->";
-
-/** Writes one HTML file per page, because link previews and many crawlers don't run JavaScript. The app itself is the same in all of them. */
+/** Writes one HTML file per page, with the page's own text in it, because many crawlers don't run JavaScript. The app itself is the same in all of them. */
 function staticPages(): Plugin {
+  let root = "";
   let outDir = "";
   const write = (file: string, text: string) => {
     mkdirSync(dirname(join(outDir, file)), { recursive: true });
@@ -44,22 +45,31 @@ function staticPages(): Plugin {
   return {
     name: "static-pages",
     configResolved(config) {
-      outDir = join(config.root, config.build.outDir);
+      root = config.root;
+      outDir = resolve(root, config.build.outDir);
     },
     // The dev server has one index.html for every address.
-    transformIndexHtml: (html, { server, originalUrl }) => {
-      if (!server) return html;
-      const page = pageAt((originalUrl ?? "/").split(/[?#]/)[0]);
-      const info = page && ("lesson" in page ? lessonPage(page.lesson) : "course" in page ? coursePage(page.course) : VIEW_INFO[page.view]);
-      return html.replace(HEAD, () => headOf(info));
-    },
-    writeBundle() {
-      const html = readFileSync(join(outDir, "index.html"), "utf8");
-      if (!html.includes(HEAD)) throw new Error(`index.html has lost its ${HEAD} mark`);
-      for (const page of ALL_PAGES) write(join(page.path, "index.html"), html.replace(HEAD, () => headOf(page)));
-      write("404.html", html.replace(HEAD, () => headOf(null)));
-      const urls = ALL_PAGES.map((p) => `  <url><loc>${SITE}${p.path}</loc></url>`).join("\n");
-      if (SITE) write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
+    transformIndexHtml: async (html, { server, originalUrl }) =>
+      server ? (await loadPageHtml(server)).pageHtml(html, (originalUrl ?? "/").split(/[?#]/)[0], SITE) : html,
+    async writeBundle() {
+      const template = readFileSync(join(outDir, "index.html"), "utf8");
+      // The lessons are written for Vite, so Vite has to load them.
+      const loader = await createServer({ root, configFile: false, logLevel: "error", server: { middlewareMode: true, hmr: false, ws: false }, appType: "custom" });
+      try {
+        const { PATHS_OF_PAGES, pageHtml, sourceOf } = await loadPageHtml(loader);
+        for (const path of PATHS_OF_PAGES) write(join(path, "index.html"), await pageHtml(template, path, SITE));
+        write("404.html", await pageHtml(template, "/404", SITE));
+        if (SITE) {
+          const days = lastChanges(root);
+          const urls = PATHS_OF_PAGES.map((path) => {
+            const day = days.get(sourceOf(path) ?? "");
+            return `  <url><loc>${SITE}${path}</loc>${day ? `<lastmod>${day}</lastmod>` : ""}</url>`;
+          });
+          write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`);
+        }
+      } finally {
+        await loader.close();
+      }
       write("robots.txt", `User-agent: *\nAllow: /\n${SITE ? `Sitemap: ${SITE}/sitemap.xml\n` : ""}`);
     },
   };

@@ -1,9 +1,10 @@
 import { useEffect, type ReactNode } from "react";
 import { ArrowRight, Check } from "lucide-react";
 import { JOURNEY_OF } from "../../lib/journeys";
+import { VIEW_INFO } from "../../lib/pages";
 import { PATHS, getPath, isPathId, lessonsOf, nextLesson, type PathId } from "../../lib/paths";
 import { clearProgress, setPath, useProgress } from "../../lib/progress";
-import { SITE_NAME, lessonUrl, mockUrl, practiceUrl, roadmapUrl } from "../../lib/site";
+import { lessonUrl, mockUrl, practiceUrl, roadmapUrl } from "../../lib/site";
 import { lessonInfo } from "../../patterns/catalog";
 import { PRIMARY } from "../layout/buttons";
 import { SiteHeader } from "../layout/SiteHeader";
@@ -49,7 +50,7 @@ export default function Roadmap() {
   useEffect(() => {
     const wanted = pathInUrl();
     if (wanted) setPath(wanted);
-    document.title = `Roadmap · ${SITE_NAME}`;
+    document.title = VIEW_INFO.roadmap.title;
     // The page is drawn after the browser looked for the #part, so go there now.
     if (window.location.hash) document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
   }, []);

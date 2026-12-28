@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from 
 import { Check, Play, Search } from "lucide-react";
 import { useProgress } from "../../lib/progress";
 import { searchJourneys, searchLessons, searchTopics } from "../../lib/search";
+import { isPlainClick } from "../../lib/links";
 import { courseUrl, lessonUrl } from "../../lib/site";
 import { CATEGORY_META } from "../../lib/theme";
 import type { PatternId } from "../../patterns/types";
@@ -68,7 +69,7 @@ export function SearchButton({ onSelect, look = "icon", className = "" }: Props)
   }, []);
 
   const onPick = (e: ReactMouseEvent<HTMLAnchorElement>, id: PatternId) => {
-    if (!onSelect || e.metaKey || e.ctrlKey || e.shiftKey) return; // a plain link, or a new tab
+    if (!onSelect || !isPlainClick(e)) return; // the browser follows the link
     e.preventDefault();
     dialog.current?.close();
     onSelect(id);
