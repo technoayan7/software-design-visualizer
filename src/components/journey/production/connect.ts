@@ -2,7 +2,7 @@ import { clamp } from "../../../journey/clock";
 import { withAlpha } from "../../../lib/theme";
 import { between, during, pop, wave } from "../motion";
 import { DIM, GOLD, GREEN, NIGHT, RED, SOFT, WHITE, at, disc, glow, ring, tick, write } from "../pen";
-import { DOOR, PEOPLE, STORE, THING, WORK, box, card, chip, cross, mono, pod, type Scene } from "./kit";
+import { DOOR, PEOPLE, STORE, THING, WORK, box, card, chip, cross, mono, pod, type Scene } from "../kit";
 
 /** The phone book inside the cluster: the name of a Service, and its address. */
 export const names: Scene = ({ g, since }) => {

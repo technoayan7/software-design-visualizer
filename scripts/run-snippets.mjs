@@ -81,6 +81,8 @@ try {
   }
   const listings = [];
   for (const def of targets) {
+    // AI lessons have theory and no code.
+    if (!def.snippets) continue;
     const { code, anti } = (await def.snippets()).default;
     listings.push([`${def.id} code`, code], [`${def.id} anti`, anti]);
   }

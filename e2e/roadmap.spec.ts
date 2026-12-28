@@ -77,7 +77,7 @@ test("a finished lesson gets a tick, and offers the next one of the path", async
   for (let i = 0; i < 9; i++) await page.keyboard.press("ArrowRight");
   await next.click();
   await expect(heading(page)).toHaveText("Strategy");
-  await page.goto("/");
+  await page.goto("/lessons");
   await expect(page.getByRole("link", { name: /^SOLID Principles Done/ })).toBeVisible();
 });
 
@@ -133,7 +133,7 @@ test("practice: shows the answer when asked, and counts what you knew", async ({
   await expect(page.getByText(/answered/)).toHaveCount(0);
 });
 
-for (const url of ["/", "/roadmap?path=all", "/practice", "/mock-interview", "/draw?lesson=paymentSystem", "/journeys/food-order", "/journeys/production", "/journeys/production#gateway", "/zoom", "/map", "/map?at=saga", "/courses", "/courses/redis"]) {
+for (const url of ["/", "/journeys", "/lessons", "/roadmap?path=all", "/practice", "/mock-interview", "/draw?lesson=paymentSystem", "/journeys/food-order", "/journeys/production", "/journeys/production#gateway", "/journeys/ai-assistant", "/journeys/ai-assistant?part=whole", "/journeys/ai-assistant#search", "/zoom", "/map", "/map?at=saga", "/courses", "/courses/ai-engineering", "/courses/redis"]) {
   test(`fits on a small phone: ${url}`, async ({ page }) => {
     await page.setViewportSize({ width: 340, height: 700 });
     await page.goto(url);

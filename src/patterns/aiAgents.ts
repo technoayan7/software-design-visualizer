@@ -245,7 +245,6 @@ function buildAnti(): SimStep[] {
     title: "One question, one answer",
     narrative: "Meera asks for the same trip. The app passes her words to the model and shows whatever comes back.",
     insight: "The model can only write text here. It has no calendar, no timetable and no mail.",
-    code: "ask",
     active: ["meera", "app", "llm"],
     packet: { edge: "meera-app", label: "plan my trip" },
     traffic: [{ edge: "app-llm", label: "plan my trip", delay: 0.6 }],
@@ -256,7 +255,6 @@ function buildAnti(): SimStep[] {
     title: "It fills the gaps with guesses",
     narrative: "The model once read about a train at **15:10**, so it writes that. It can't look it up, and it doesn't say so.",
     insight: "Without tools, every fact comes from memory, and memory gets old.",
-    code: "guess",
     active: ["llm", "search"],
   });
 
@@ -266,7 +264,6 @@ function buildAnti(): SimStep[] {
     title: "“I have mailed Ravi”",
     narrative: "The answer sounds finished: *“Take the 15:10. I have also mailed Ravi.”*",
     insight: "It wrote what a helpful person would say at this point. Saying it isn't the same as doing it.",
-    code: "claim",
     active: ["meera", "app", "llm"],
     packet: { edge: "app-llm", label: "15:10, mailed!", tone: "danger", reverse: true },
     traffic: [{ edge: "meera-app", label: "15:10, mailed!", tone: "danger", reverse: true, delay: 0.7 }],
@@ -278,7 +275,6 @@ function buildAnti(): SimStep[] {
     title: "No mail was ever sent",
     narrative: "This program has no code that can send mail. Ravi **knows nothing**.",
     insight: "Trust what your tools report, never what the model says it did.",
-    code: "check",
     active: ["app"],
   });
 
@@ -287,7 +283,6 @@ function buildAnti(): SimStep[] {
     title: "Friday afternoon, at the station",
     narrative: "There is no 15:10 on Fridays. The next train leaves at **16:10**, and nobody is waiting for her in Pune.",
     insight: "One look at the timetable would have been enough. The model just had no way to look.",
-    code: "station",
     active: ["meera", "search"],
   });
   return s.steps;
@@ -304,7 +299,16 @@ export const aiAgents: PatternDefinition = {
   defaultConfig: { fail: false, refuse: false, noLimit: false },
   build,
   layout: "auto",
-  snippets: () => import("./snippets/aiAgents"),
+  theory: {
+    picture: "Like a helper with a phone: they call, hear the answer, and only then decide what to do next.",
+    ideas: [
+      { name: "Agent", what: "A model with a goal and a list of tools. You say **what** you want, and it works out the steps.", on: ["goal", "think"] },
+      { name: "Tool", what: "Something your program can do, such as look up trains or send a mail. The model asks for it, and your program runs it.", on: ["run"] },
+      { name: "The loop", what: "Think, act, read the result, and again. An error is a result too, so the model can correct itself. No more tools means it's done.", on: ["observe", "error", "done"] },
+      { name: "Approval", what: "Some actions can't be undone, such as sending or paying. A person has to say yes first.", on: ["permit"] },
+      { name: "Step limit", what: "Each round sends the whole talk again, so the price climbs quickly. A highest number of rounds stops an agent that is stuck.", on: ["cost", "limit"] },
+    ],
+  },
   anti: { title: "Ask once and hope", build: buildAnti },
   guide: {
     useWhen: [
@@ -321,6 +325,7 @@ export const aiAgents: PatternDefinition = {
       { id: "mcp", note: "A standard way to plug tools into any agent." },
       { id: "rag", note: "Often one of the tools: search our documents, then go on." },
       { id: "guardrails", note: "What to do when text that a tool brings back tries to trick the agent." },
+      { id: "agentHarness", note: "The code around the loop: limits, saving, and asking a person first." },
     ],
   },
   interview: {

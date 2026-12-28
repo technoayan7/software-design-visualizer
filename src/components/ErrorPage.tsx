@@ -12,7 +12,7 @@ function MessagePage({ title, text, children }: { title: string; text: string; c
         <p className="mt-3 text-[16px] leading-relaxed text-zinc-400">{text}</p>
         <div className="mt-6 flex flex-wrap gap-3">
           {children}
-          <a href="/" className={SECONDARY}>
+          <a href="/lessons" className={SECONDARY}>
             See all lessons
           </a>
         </div>

@@ -1,11 +1,13 @@
 import { useEffect, type ReactNode } from "react";
 import { ArrowRight, Check } from "lucide-react";
+import { JOURNEY_OF } from "../../lib/journeys";
 import { PATHS, getPath, isPathId, lessonsOf, nextLesson, type PathId } from "../../lib/paths";
 import { clearProgress, setPath, useProgress } from "../../lib/progress";
 import { SITE_NAME, lessonUrl, mockUrl, practiceUrl, roadmapUrl } from "../../lib/site";
 import { lessonInfo } from "../../patterns/catalog";
 import { PRIMARY } from "../layout/buttons";
 import { SiteHeader } from "../layout/SiteHeader";
+import { JourneyLink } from "../lessons/JourneyLink";
 import { CycleGraph } from "./CycleGraph";
 import { PathGraph } from "./PathGraph";
 import { StepFlow } from "./StepFlow";
@@ -108,6 +110,7 @@ export default function Roadmap() {
           <div className="mb-8 mt-8 flex flex-wrap items-center gap-x-8 gap-y-4">
             <div className="min-w-0 flex-1 basis-80">
               <p className="max-w-[60ch] text-[16px] leading-relaxed text-zinc-300">{path.goal}</p>
+              <JourneyLink journey={JOURNEY_OF[path.id]} />
               <p className="mt-1 text-[14px] text-zinc-400">
                 {doneCount} of {ids.length} done
                 {done.size > 0 && (

@@ -3,7 +3,7 @@ import { withAlpha } from "../../../lib/theme";
 import type { Moment } from "../motion";
 import { between, during, wave } from "../motion";
 import { GOLD, GREEN, NIGHT, RED, SOFT, WHITE, disc, glow, ring, write } from "../pen";
-import { DOOR, PEOPLE, STORE, WORK, card, chip, person, pod, type Scene } from "./kit";
+import { DOOR, PEOPLE, STORE, WORK, card, chip, person, pod, type Scene } from "../kit";
 
 /** How much of the traffic the new version gets, 0 to 1. */
 export function newShare(since: Moment["since"]): number {

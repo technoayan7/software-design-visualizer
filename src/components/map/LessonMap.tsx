@@ -147,7 +147,7 @@ export default function LessonMap() {
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden bg-[var(--canvas)] text-zinc-300">
-      <SiteHeader view="map" full />
+      <SiteHeader view="lessons" full />
       <main className="flex min-h-0 flex-1 flex-col border-t border-zinc-800 lg:flex-row sideways:flex-row">
         <Night className="relative min-h-0 flex-[11] overflow-hidden lg:flex-1">
           <SkyMap key={phone ? "phone" : "wide"} layout={layout} stars={stars} path={path} selected={selected} hovered={hovered} onHover={setHovered} onSelect={select} />

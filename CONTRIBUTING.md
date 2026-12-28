@@ -21,10 +21,11 @@ A lesson is two files. The quickest start is to copy an existing pair:
 | LLD (object design case study) | `parkingLot` |
 | HLD (system design) | `cacheAside`, or `urlShortener` for a case study |
 | Infra (Docker, Kubernetes) | `dockerLayers` |
+| AI systems | `rag` |
 
 1. Add the lesson's name, category, one-line summary and small preview to `src/patterns/catalog.ts`. That order is the menu order.
 2. Write the lesson in `src/patterns/<id>.ts`. `build()` returns the animated steps and `anti.build()` returns the version without the pattern.
-3. Write the code listings in `src/patterns/snippets/<id>.ts`.
+3. Write the code listings in `src/patterns/snippets/<id>.ts`. An AI lesson has no code: give it a `theory` instead.
 4. Add it to `LOADERS` in `src/patterns/index.ts`, so it loads when someone opens it.
 5. Add it to the learning paths it fits in `src/lib/paths.ts`. The path "Everything, in order" needs every lesson.
 6. Draw the picture that shared links show: `npm run previews -- <id>`.
@@ -58,8 +59,16 @@ Use short sentences and everyday words, at every level. If you need a hard word,
 
 - Every listing is a complete program that uses only the standard library and prints what happens.
 - Keep it under 40 non-empty lines, or 28 for the version without the pattern.
-- LLD lessons need Java, C++, Go, Python and Rust. HLD, AI and Infra lessons need at least two of those, and can add a tab such as Redis, SQL, YAML or Terraform.
+- LLD lessons need Java, C++, Go, Python and Rust. HLD and Infra lessons need at least two of those, and can add a tab such as Redis, SQL, YAML or Terraform.
 - Mark the line each step runs with a trailing `«tag»`, using the same tags in every language. The markers are removed before the code is shown.
+
+### Writing the theory (AI lessons)
+
+AI lessons explain how things work, not how to program them, so `theory` takes the place of the code.
+
+- **Picture:** one sentence that compares the topic to something from everyday life.
+- **Ideas:** three to five, each with a name and two or three short sentences. The name is the word people use at work, and the text says what it means.
+- **On:** the `code` tags of the steps that show this idea. It lights up while they play.
 
 ## Add to a course
 
@@ -80,7 +89,7 @@ A course (`/courses/<id>`) is a list of short topics. `src/courses/catalog.ts` h
 ## Check your work
 
 ```bash
-npm run check:pattern -- <id>   # steps, tags, listing sizes, guide and interview card
+npm run check:pattern -- <id>   # steps, tags, listing sizes or theory, guide and interview card
 npm run snippets -- <id>        # compiles and runs every listing
 npm run ci                      # lint, types, unit tests, build and browser tests
 ```

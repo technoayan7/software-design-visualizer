@@ -1,10 +1,10 @@
 # Software Design Visualizer
 
-An animated, step-through playground for software design, built with React 19, TypeScript, Tailwind CSS v4, React Flow (`@xyflow/react`), framer-motion and Lucide. It has 101 lessons in four tracks:
+An animated, step-through playground for software design, built with React 19, TypeScript, Tailwind CSS v4, React Flow (`@xyflow/react`), framer-motion and Lucide. It has 110 lessons in four tracks:
 
 - **LLD (low-level design):** 38 lessons: the SOLID principles, the 23 Gang-of-Four patterns, 5 distributed-systems patterns, 5 lessons about threads and concurrency, and 4 object design case studies.
 - **HLD (system design):** 23 building blocks shown as live infrastructure, with traffic, failures and metrics, plus 8 case studies that combine them into whole systems.
-- **AI systems:** 11 lessons, from what a token is to a whole ChatGPT-like app.
+- **AI systems:** 20 lessons, from what a token is to agents, guardrails, evals and a whole ChatGPT-like app.
 - **Infra (Docker, Kubernetes and the cloud):** 21 lessons, with image and machine layers drawn as tilted 2.5D stacks and clusters drawn as nested boxes (cluster → node → pod).
 
 Every lesson has an interview card with questions for beginners, experienced engineers and senior or staff engineers.
@@ -41,7 +41,9 @@ Every lesson has an interview card with questions for beginners, experienced eng
 | Category | Lessons |
 | --- | --- |
 | Language models | Tokens (text in pieces, cost, the context window), Embeddings (meaning as numbers), How an LLM Answers (one token at a time, temperature, made-up facts), Prompt, RAG or Fine-Tuning? (which one to try first) |
-| AI apps | Prompts That Work (role, facts, examples, output format), Vector Databases (near neighbours among millions), RAG (look it up, then answer), AI Agents (tools in a loop, with limits), MCP (one plug for every tool), Guardrails & Prompt Injection (text that gives orders), Design a ChatGPT-Like App (streaming, batching, cost) |
+| Building with AI | Prompts That Work (role, facts, examples, output format), Structured Output & Tool Calling (JSON that fits, the model asks and your code does), Context Engineering (what goes on the desk, summaries, context rot), Vector Databases (near neighbours among millions), RAG (look it up, then answer), Hybrid Search & Reranking (by meaning and by word, then a careful second look) |
+| Agents and tools | AI Agents (tools in a loop, with limits), MCP (one plug for every tool), Agent Memory (short, long, and what to forget), Workflows & Agent Teams (fixed steps, or one agent that shares out the work), The Agent Harness (limits, saved steps, a person who says yes) |
+| Safe and ready for real users | Guardrails & Prompt Injection (text that gives orders), Agent Permissions & Sandboxes (small keys, a closed room for code), Evals: Test an AI App (real questions, a judge, a gate before release), LLM Gateway (one door, caches, small and large models, a spare one), Design a ChatGPT-Like App (streaming, batching, cost) |
 
 ### Infra track
 
@@ -57,12 +59,12 @@ Each pattern tells an everyday story — coffee add-ons for Decorator, a travel 
 
 ### Courses
 
-`/courses` has ten short courses for the first weeks at work, 183 topics in all: Go, Java and Spring Boot, Kafka, Prometheus, Grafana, AWS, MySQL, Redis, Docker and Kubernetes. A topic has two to five points and, where it helps, the part people mix up, a small table, a question with its answer, one code example and a small animated diagram. Topics link to the full lessons.
+`/courses` has eleven short courses for the first weeks at work, 243 topics in all: AI engineering, Go, Java and Spring Boot, Kafka, Prometheus, Grafana, AWS, MySQL, Redis, Docker and Kubernetes. A topic has two to five points and, where it helps, the part people mix up, a small table, a question with its answer, one code example and a small animated diagram. Topics link to the full lessons.
 
 ## Features
 
 - **A camera that follows the story**: when a diagram is too big to read whole, each step zooms in on the boxes it is about (`src/lib/camera.ts`). **Whole diagram** in the player zooms back out. Phones lay diagrams out top to bottom.
-- **Landing page** at `/`: a real lesson that plays by itself and that you can break, the zoom and the map, the two journeys, goals to pick from, three ways to practise, and every lesson by track. Lessons open at `/lessons/<name>`, such as `/lessons/url-shortener`.
+- **Landing page** at `/`: a real lesson that plays by itself and that you can break, the animated journeys, goals to pick from, three ways to practise, and every lesson by track. Lessons open at `/lessons/<name>`, such as `/lessons/url-shortener`.
 - **See it without the pattern** (`A`): the tightly coupled anti-pattern, or for system design the naive setup (one server, no cache, one worker).
 - **Fix it step by step** (`F`): starts from the anti-pattern and applies the refactoring one move at a time (cut a dependency, extract an interface, rewire), with the tangle score dropping as you go. On the HLD, AI and Infra tracks the same mode is **Build it up**: the naive setup grows one piece at a time, each added for a reason.
 - **Interview tab**: a 60-second answer, follow-up questions grouped by level (Beginner, Experienced, Senior / Staff) with short answers, trade-offs to name and, for many lessons, numbers worth remembering.
@@ -71,8 +73,10 @@ Each pattern tells an everyday story — coffee add-ons for Decorator, a travel 
 - **Live system view** (HLD): bursts of requests in flight at once, server health and load bars, metric tiles (hit rate, latency, lag), and "Try it" switches that crash things.
 - **When to use / avoid** tab next to the narrative: use cases, honest costs, and links to related patterns.
 - **Side by side** (`S`): pattern and anti-pattern side by side, each with a tangle score (max fan-out + hard-wired dependencies). Click a half to focus it.
+- **A first visit** (`/`): new readers start with the food order journey, which needs no code, and go on to "What Happens When You Open a Website". The home page only leads to the parts of the site; every lesson is listed on `/lessons`, every journey on `/journeys`.
 - **Food order journey** (`/journeys/food-order`): one order, from the phone to the kitchen and back, through seven parts that you can see working. Play it, drag through it, or switch the kitchen off. Drawn on a plain canvas, only from the time on its clock. The story lives in `src/journey/`.
 - **How real software runs** (`/journeys/production`): nine short journeys through one made-up shop, from a code change to a customer's answer: build, deliver, start, request, connect, release, grow, watch, and all of it together. Most of them have something to break: a failing test, a wrong password, a slow bank, a dead machine. Below it, every part has a list of what you need and the real files (Dockerfile, pipeline, Helm, External Secrets, gateway, calls to other services, Kafka, canary, HPA, VPA, alerts), explained line by line, and the theory: what each idea is, why it is done this way, and what goes wrong. The story is in `src/journey/production.ts`, the files in `src/journey/productionGuide.ts`, the theory in `src/journey/productionTheory.ts`.
+- **How an AI assistant works** (`/journeys/ai-assistant`): seven short journeys with one question to a made-up shop's AI: how a model answers, how it looks things up, how it acts, how it is protected, served and checked, and all of it together. Each part can be broken: a made-up answer, an old page, a tool that hangs, a hidden order in a photo, a model that is down, a change that hurts. Below it stand the real files (prompt, search, tool, limits, permission check, gateway, test questions, trace) and the theory. The story is in `src/journey/ai.ts`, the files in `src/journey/aiGuide.ts`, the theory in `src/journey/aiTheory.ts`. Both long journeys run on the same code: `src/journey/parts.ts` and `src/components/journey/PartsJourney.tsx`.
 - **Zoom** (`/zoom`): fly from a whole payment system into one box, see the pattern inside it, then fly on into its code. The camera moves; nothing is 3D. The content lives in `src/zoom/`.
 - **Map** (`/map`): all lessons as one graph on five levels, from whole systems down to machines. A lesson lights up when you finish it and fades over 7, 30, then 90 days; playing it again or knowing one of its interview questions lights it up again. Pick a goal, and its path glows.
 - **Roadmap** (`/roadmap`): how software gets made as an animated loop, how to study a lesson, six learning paths drawn as a graph from the first lesson to the interview, and what to do on interview day.
@@ -82,7 +86,8 @@ Each pattern tells an everyday story — coffee add-ons for Decorator, a travel 
 - **Search** (`/` or `Ctrl`/`⌘` `K`): find a lesson by its name or by words such as "lock" or "JWT".
 - **Saved progress**: finished lessons get a tick and the home page offers to continue. All of this, and your answers and notes, stays in your browser (`localStorage`); there is no account.
 - **Quiz** (`Q`): before each call, pick the box you think receives it, with the mouse or with `Tab` and `Enter`. Score is tracked per run.
-- **Code in Java, C++, Go, Python and Rust** for every pattern; HLD, AI and Infra lessons ship runnable programs (Go and Python, often Java) plus the real thing (`nginx.conf`, a `redis-cli` session, Kafka CLI, SQL, a `Dockerfile`, Kubernetes YAML, Terraform, PromQL, GraphQL, a prompt, shell sessions). Loaded lazily per lesson. Click any highlighted-able line to jump to the step that runs it; copy button in the header.
+- **Code in Java, C++, Go, Python and Rust** for every pattern; HLD and Infra lessons ship runnable programs (Go and Python, often Java) plus the real thing (`nginx.conf`, a `redis-cli` session, Kafka CLI, SQL, a `Dockerfile`, Kubernetes YAML, Terraform, PromQL, GraphQL, shell sessions). Loaded lazily per lesson. Click any highlighted-able line to jump to the step that runs it; copy button in the header.
+- **Theory in place of code** for every AI lesson: one everyday picture and four or five ideas in simple words. The idea that the animation is showing lights up, and a click on an idea goes to its step.
 - **Record a run** (● button, Chromium/Firefox desktop): share this tab in the browser prompt, the run plays from the start and a `.webm` downloads when it ends.
 - **Share**: pattern, step, mode, speed, language and trigger config in the address bar.
 - **Six themes**: Light, Charcoal, Graphite, Midnight, Nebula and Black, picked from the palette button (on phones, in the **…** menu). `T` switches between light and the dark theme used last; light or dark follows the OS until one is picked. Each theme is one block in `src/index.css`. Diagrams are always at night.
@@ -98,7 +103,7 @@ npm run dev
 | Script | What it does |
 | --- | --- |
 | `npm run build` | type-check (`tsc -b`) and bundle to `dist/` |
-| `npm test` | vitest: every lesson × every trigger variant × both modes is checked for missing code tags in every language it ships, dangling edges, unknown nodes, group members and traffic edges; every lesson must have an interview card with a question for each level. `layout.test.ts` also lays out every lesson with its option combinations, for wide screens and phones, and fails if boxes overlap, a line runs through a box, or a label hides a box or another label |
+| `npm test` | vitest: every lesson × every trigger variant × both modes is checked for missing code tags in every language it ships (AI lessons: for theory that no step shows, and for code that shouldn't be there), dangling edges, unknown nodes, group members and traffic edges; every lesson must have an interview card with a question for each level. `layout.test.ts` also lays out every lesson with its option combinations, for wide screens and phones, and fails if boxes overlap, a line runs through a box, or a label hides a box or another label |
 | `npm run lint` | oxlint |
 | `npm run check:pattern -- <id…>` | the same consistency check for one pattern, with readable output |
 | `npm run snippets -- [id…] [--lang=java,go]` | compiles **and runs** every code listing (pattern + anti-pattern, and `zoom` for the zoom page) in each language whose toolchain is installed; missing toolchains are skipped |
@@ -130,8 +135,9 @@ src/
   components/courses/  the course pages and their diagram player
   components/flow/     React Flow stage, UML / infra / group / payload nodes, packet edge, dock, chips
   components/night/    what every diagram shares: the night window, star dust, the light with a tail, the working icon
-  components/inspector code panel, tokenizer, narrative & heap card
+  components/inspector code panel, tokenizer, theory panel, narrative & heap card
   components/home/     landing page
+  components/lessons/  the page that lists all lessons
   components/journey/  the two journeys: the player, the stage and camera they share, and their scenes
   components/zoom/     the zoom page: camera flights between a system, a room and its code
   components/map/      the lesson map and its layout
@@ -148,15 +154,17 @@ Want to add a lesson or a course topic? See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ### How a pattern is defined
 
-Each pattern exports a `PatternDefinition`. Its name, category, summary and preview come from `src/patterns/catalog.ts`, the only lesson data the home page needs to list them (the one lesson that plays there loads just after the page). Its `build(config)` drives a `Scene` builder: mutate nodes, edges and heap, then call `step()` to freeze an immutable `SimStep` snapshot. Because every step is self-contained, stepping back, scrubbing and restoring from a shared URL are trivial.
+Each pattern exports a `PatternDefinition`. Its name, category, summary and preview come from `src/patterns/catalog.ts`, the only lesson data the lessons page needs to list them (the one lesson that plays on the home page loads just after the page). Its `build(config)` drives a `Scene` builder: mutate nodes, edges and heap, then call `step()` to freeze an immutable `SimStep` snapshot. Because every step is self-contained, stepping back, scrubbing and restoring from a shared URL are trivial.
 
 Set `layout: "auto"` to ignore hand-placed coordinates and let dagre lay out the union of all steps left → right, so nodes never jump between steps. Long pipelines are folded into serpentine rows. Lines pick their sides, go around other boxes and find a free spot for their label on their own (`patterns/route.ts`), so a lesson never sets these by hand.
 
 System-design lessons use `s.infra()` boxes (status `up` / `busy` / `down`, a `load` bar and key/value readouts) and `s.group()` boxes drawn around their members (a Kafka topic around its partitions). Groups can contain groups, so a Kubernetes cluster wraps its nodes and each node wraps its pods. A step can send a `traffic` burst (several packets, each with a `delay`) next to its main `packet`, and `s.metric()` sets the tiles shown above the system state. `s.stack()` draws a 2.5D layer stack (layers listed bottom first, each `cached` / `rebuilt` / `new` / `removed`); `spread` (0–1) pulls the planes apart and `focus` lifts one, and `s.layer()` / `s.patchStack()` change them between steps. The track comes from the category (`CATEGORY_META` in `src/lib/theme.ts`).
 
-`guide` holds the use / avoid bullets and related patterns. `interview` holds the pitch, follow-ups, trade-offs and numbers. Every lesson needs one, and each follow-up has a `level` (`beginner`, `experienced` or `senior`), with at least one question per level. `refactor` is a list of moves (`cut` anti-pattern nodes/edges, `add` pattern nodes, `wire` pattern edges, each pointing at a code tag); `src/patterns/refactor.ts` turns them into playable steps.
+`guide` holds the use / avoid bullets and related patterns. `interview` holds the pitch, follow-ups, trade-offs and numbers. Every lesson needs one, and each follow-up has a `level` (`beginner`, `experienced` or `senior`), with at least one question per level. `refactor` is a list of moves (`cut` anti-pattern nodes/edges, `add` pattern nodes, `wire` pattern edges, each pointing at a code tag or an idea); `src/patterns/refactor.ts` turns them into playable steps.
 
-Code snippets (`snippets: () => import("./snippets/<id>")`) mark executable lines with a trailing `«tag»`. Steps reference tags instead of line numbers, so every listing stays in sync with the animation. The markers are stripped before rendering. LLD patterns must ship all five program languages; HLD, AI and Infra lessons ship at least two, plus optional reference tabs (`nginx`, `redis`, `kafka`, `sql`, `dockerfile`, `yaml`, `shell`, `hcl`, `promql`, `graphql`, `prompt`) whose tags are optional.
+Code snippets (`snippets: () => import("./snippets/<id>")`) mark executable lines with a trailing `«tag»`. Steps reference tags instead of line numbers, so every listing stays in sync with the animation. The markers are stripped before rendering. LLD patterns must ship all five program languages; HLD and Infra lessons ship at least two, plus optional reference tabs (`nginx`, `redis`, `kafka`, `sql`, `dockerfile`, `yaml`, `shell`, `hcl`, `promql`, `graphql`) whose tags are optional.
+
+AI lessons explain ideas, so they have `theory` and no code: a `picture` from everyday life and three to five `ideas`, each with a `name`, two or three short sentences (`what`) and the step tags it belongs to (`on`).
 
 ## License
 

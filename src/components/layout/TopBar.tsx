@@ -97,8 +97,8 @@ export function TopBar(props: Props) {
       <div className="hidden items-center gap-2.5 sm:flex">
         <a
           href="/"
-          aria-label="Home: all lessons"
-          title="All lessons"
+          aria-label="Home"
+          title="Home"
           className="grid size-8 place-items-center rounded-lg border border-zinc-800 bg-gradient-to-br from-zinc-800 to-zinc-950 transition-colors hover:border-zinc-600"
         >
           <Workflow size={16} className="text-zinc-200" />

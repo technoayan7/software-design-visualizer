@@ -6,6 +6,126 @@ const t = (id: string, name: string, more: { lessons?: PatternId[]; words?: stri
 /** Every course with its topics in order. The texts are in `content/<id>.ts` and load when a course is opened. */
 export const COURSES: CourseInfo[] = [
   {
+    id: "ai-engineering",
+    name: "AI Engineering",
+    tagline: "From your first prompt to agents that are safe, tested and affordable",
+    intro: "For people who can program and want to build AI apps, without training models themselves. At the end you know the words, can build an assistant and an agent, and can say if they're any good.",
+    icon: "bot",
+    color: "#e879f9",
+    sections: [
+      {
+        name: "Start here",
+        topics: [
+          t("the-job", "What an AI engineer does", { words: "role career machine learning ML engineer" }),
+          t("words-models", "The words you'll hear: models", { lessons: ["llm", "tokens"], words: "terms glossary LLM weights inference hallucination multimodal cutoff" }),
+          t("words-apps", "The words you'll hear: apps and agents", { lessons: ["aiAgents"], words: "terms glossary RAG tool agent harness MCP guardrail eval trace" }),
+        ],
+      },
+      {
+        name: "How models behave",
+        topics: [
+          t("tokens-context", "Tokens and the context window", { lessons: ["tokens"], words: "overflow stateless history price" }),
+          t("sampling", "Temperature and top-p", { lessons: ["llm"], words: "sampling random deterministic" }),
+          t("reasoning", "Models that think first", { words: "reasoning tokens effort chain of thought thinking" }),
+          t("choose-model", "Choosing a model", { lessons: ["evals", "llmGateway"], words: "model selection benchmark ranking" }),
+          t("streaming", "Streaming", { lessons: ["aiChat", "realtime"], words: "SSE server-sent events first token" }),
+          t("multimodal", "Pictures, documents and voice", { words: "multimodal vision speech audio voice agent" }),
+        ],
+      },
+      {
+        name: "Talking to the model",
+        topics: [
+          t("system-user", "System and user prompts", { lessons: ["prompts"], words: "system prompt instructions role" }),
+          t("few-shot", "Showing examples", { lessons: ["prompts"], words: "few-shot zero-shot" }),
+          t("prompt-versions", "Templates and versions", { words: "prompt template version git management" }),
+          t("chaining", "Several small steps", { lessons: ["agentTeams"], words: "prompt chaining pipeline" }),
+          t("structured-output", "Answers a program can read", { lessons: ["toolCalling"], words: "structured output JSON schema" }),
+          t("tool-calling", "Tool calling", { lessons: ["toolCalling"], words: "function calling" }),
+          t("context-engineering", "Context engineering", { lessons: ["contextEngineering"], words: "context rot budget order" }),
+          t("compaction", "When a chat gets too long", { lessons: ["contextEngineering", "agentMemory"], words: "compaction compression summary history" }),
+        ],
+      },
+      {
+        name: "Your own data",
+        topics: [
+          t("embeddings", "Embeddings", { lessons: ["embeddings"], words: "vector cosine similarity semantic search" }),
+          t("parsing", "Reading PDFs and scans", { words: "document parsing PDF OCR ingestion tables" }),
+          t("chunking", "Cutting documents into pieces", { lessons: ["rag"], words: "chunking overlap" }),
+          t("vector-index", "Vector databases and filters", { lessons: ["vectorDb"], words: "HNSW metadata filter Pinecone Qdrant Weaviate pgvector Milvus" }),
+          t("hybrid-rerank", "Hybrid search and reranking", { lessons: ["hybridSearch"], words: "BM25 RRF reranker" }),
+          t("query-rewriting", "Better searches and agentic RAG", { lessons: ["hybridSearch", "rag"], words: "query rewriting agentic RAG" }),
+          t("rag-or-tuning", "RAG or fine-tuning?", { lessons: ["rag", "fineTuning"], words: "fine-tuning LoRA training" }),
+        ],
+      },
+      {
+        name: "Agents",
+        topics: [
+          t("agent-loop", "Look, think, act", { lessons: ["aiAgents"], words: "agent loop observe ReAct planning" }),
+          t("workflow-or-agent", "Workflow or agent?", { lessons: ["agentTeams"], words: "workflow router orchestrator" }),
+          t("agent-memory", "Memory", { lessons: ["agentMemory"], words: "short-term long-term memory" }),
+          t("multi-agent", "Several agents", { lessons: ["agentTeams"], words: "multi-agent subagent orchestrator" }),
+          t("human-loop", "When a person decides", { lessons: ["agentHarness", "agentSafety"], words: "human in the loop approval" }),
+          t("frameworks", "Frameworks", { words: "LangGraph LangChain OpenAI Agents SDK Google ADK CrewAI Claude Agent SDK" }),
+          t("computer-use", "Agents that use a screen", { words: "computer use browser agent" }),
+        ],
+      },
+      {
+        name: "Tools and the harness",
+        topics: [
+          t("mcp", "MCP", { lessons: ["mcp"], words: "Model Context Protocol server client host resources prompts" }),
+          t("mcp-security", "MCP and security", { lessons: ["mcp", "guardrails"], words: "OAuth tool poisoning authorization" }),
+          t("a2a", "A2A: agents that work together", { words: "Agent2Agent agent card task artifact protocol" }),
+          t("agent-skills", "Agent Skills", { words: "SKILL.md progressive disclosure" }),
+          t("harness", "Harness engineering", { lessons: ["agentHarness"], words: "runtime loop limits budget" }),
+          t("checkpoints", "Checkpoints", { lessons: ["agentHarness", "idempotency"], words: "resume state durable retry" }),
+        ],
+      },
+      {
+        name: "Is it any good?",
+        topics: [
+          t("evals", "Evals", { lessons: ["evals"], words: "evaluation test set dataset regression" }),
+          t("llm-judge", "A model as judge", { lessons: ["evals"], words: "LLM-as-judge bias calibration" }),
+          t("rag-evals", "Testing RAG", { lessons: ["hybridSearch", "evals"], words: "recall precision faithfulness groundedness" }),
+          t("agent-evals", "Testing agents", { lessons: ["evals"], words: "trajectory end state" }),
+          t("tracing", "Traces", { lessons: ["monitoring"], words: "observability OpenTelemetry Langfuse LangSmith Arize Phoenix" }),
+          t("feedback-loop", "Learning from real talks", { lessons: ["evals"], words: "feedback error analysis production monitoring" }),
+        ],
+      },
+      {
+        name: "Ready for real users",
+        topics: [
+          t("gateway", "Gateway, routing and fallback", { lessons: ["llmGateway"], words: "LLM gateway model routing failover rate limit 429" }),
+          t("caches", "Two kinds of cache", { lessons: ["llmGateway", "contextEngineering"], words: "prompt caching semantic cache" }),
+          t("batch-parallel", "Batches, and side by side", { lessons: ["asyncTasks"], words: "batch parallel async concurrency" }),
+          t("latency", "Making it fast", { words: "latency TTFT p95 time to first token" }),
+          t("serving", "Running a model yourself", { lessons: ["aiChat"], words: "vLLM self-hosting GPU quantization distillation speculative decoding inference" }),
+          t("cost", "What it costs", { lessons: ["llmGateway"], words: "price budget tokens cost tracking" }),
+        ],
+      },
+      {
+        name: "Safe",
+        topics: [
+          t("prompt-injection", "Prompt injection", { lessons: ["guardrails"], words: "jailbreak indirect injection attack" }),
+          t("data-leaks", "Private data", { lessons: ["agentSafety"], words: "PII masking leakage privacy" }),
+          t("output-checks", "Checking what comes out", { lessons: ["guardrails", "agentSafety"], words: "output validation guardrails" }),
+          t("permissions-sandbox", "Small rights and a closed box", { lessons: ["agentSafety"], words: "least privilege sandbox permissions" }),
+          t("limits", "Limits and a kill switch", { lessons: ["agentSafety", "rateLimiter"], words: "rate limit spend limit kill switch" }),
+          t("owasp", "The OWASP lists", { lessons: ["guardrails"], words: "OWASP Top 10 LLM agentic security checklist" }),
+          t("ai-rules", "Laws and rules", { words: "EU AI Act GDPR compliance transparency governance" }),
+        ],
+      },
+      {
+        name: "Build it",
+        topics: [
+          t("project-assistant", "Project 1: a document assistant", { lessons: ["rag", "hybridSearch"], words: "portfolio RAG knowledge assistant" }),
+          t("project-agent", "Project 2: an agent for backend work", { lessons: ["agentHarness", "mcp"], words: "portfolio autonomous agent on-call" }),
+          t("project-gateway", "Project 3: a model gateway", { lessons: ["llmGateway"], words: "portfolio Go gateway" }),
+          t("six-months", "A plan for six months", { words: "roadmap study plan career" }),
+        ],
+      },
+    ],
+  },
+  {
     id: "go",
     name: "Go",
     tagline: "From your first variable to a web API that does many things at once",

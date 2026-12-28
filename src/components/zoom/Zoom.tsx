@@ -126,7 +126,7 @@ export default function Zoom() {
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden bg-[var(--canvas)] text-zinc-300">
-      <SiteHeader full />
+      <SiteHeader view="journeys" full />
       <main className="flex min-h-0 flex-1 flex-col border-t border-zinc-800 lg:flex-row sideways:flex-row">
         <Night className="relative min-h-0 flex-[11] overflow-hidden lg:flex-1" stars>
           <AnimatePresence custom={flight} initial={false}>

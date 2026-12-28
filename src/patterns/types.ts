@@ -30,6 +30,8 @@ export type Category =
   // AI: how models work, and what to build with them
   | "languageModels"
   | "aiApps"
+  | "agents"
+  | "aiProduction"
   // Infra: containers, Kubernetes, the cloud, releases and monitoring
   | "containers"
   | "orchestration"
@@ -221,7 +223,8 @@ export interface SimStep {
   title: string;
   narrative: string;
   insight: string;
-  codeTag: string;
+  /** The code line («tag») or, in a lesson with theory, the idea this step is about. */
+  codeTag?: string;
   nodes: SimNode[];
   edges: SimEdge[];
   active: string[];
@@ -271,8 +274,10 @@ export interface PatternDefinition extends LessonInfo {
   controls: Control[];
   defaultConfig: PatternConfig;
   build: (config: PatternConfig) => SimStep[];
-  /** Code listings live in their own module so they load lazily, per pattern. */
-  snippets: () => Promise<{ default: PatternSnippets }>;
+  /** Code listings live in their own module so they load lazily, per pattern. A lesson has either these or a `theory`. */
+  snippets?: () => Promise<{ default: PatternSnippets }>;
+  /** For lessons about an idea and not about a program: shown where the others show their code. */
+  theory?: LessonTheory;
   anti: {
     title: string;
     build: (config: PatternConfig) => SimStep[];
@@ -292,6 +297,21 @@ export interface PatternDefinition extends LessonInfo {
    * (union of `build(defaultConfig)`). See src/patterns/refactor.ts.
    */
   refactor?: RefactorMove[];
+}
+
+/** The few ideas a lesson is made of, in simple words. */
+export interface LessonTheory {
+  /** One everyday picture to hang the ideas on. */
+  picture: string;
+  ideas: Idea[];
+}
+
+export interface Idea {
+  name: string;
+  /** Two or three short sentences. Markdown-ish: `code`, **bold**, *em*. */
+  what: string;
+  /** The `codeTag` of every step that shows this idea: it lights up while they play. */
+  on: string[];
 }
 
 export interface PatternGuide {
@@ -328,7 +348,7 @@ export interface RefactorMove {
   title: string;
   narrative: string;
   insight: string;
-  /** A «tag» in the *pattern* snippets (`snippets.code`) that this move introduces. */
+  /** The «tag» in the *pattern* snippets (`snippets.code`), or the idea in the theory, that this move introduces. */
   code: string;
   /** Anti-graph node or edge ids to remove in this move (a removed node takes its edges with it). */
   cut?: string[];

@@ -247,7 +247,6 @@ function buildAnti(): SimStep[] {
     title: "Six seconds of nothing",
     narrative: "The server waits until the **whole answer** is ready. Lina looks at an empty page for **6 seconds** and wonders if it's broken.",
     insight: "The first word was ready after half a second. Nobody showed it to her.",
-    code: "blank",
     active: ["browser", "api", "gpu1"],
     packet: { edge: "browser-api", label: "plan 2 days" },
     traffic: [
@@ -263,7 +262,6 @@ function buildAnti(): SimStep[] {
     title: "Twenty people, one chair",
     narrative: "20 people press Send in the same second. The model takes them **one by one**, while most of the GPU has nothing to do.",
     insight: "A GPU is built to do many things at once. Serving one person is like driving an empty bus.",
-    code: "one",
     active: ["others", "api", "gpu1"],
     packet: { edge: "others-api", label: "19 questions", tone: "warning" },
     traffic: [{ edge: "api-gpu1", label: "just one", delay: 0.7 }],
@@ -275,7 +273,6 @@ function buildAnti(): SimStep[] {
     title: "Number ten waits a minute",
     narrative: "Each person waits for all the people before. The tenth gets an answer after **60 seconds**, and the twentieth would need 120.",
     insight: "Nobody is told about the line, and nothing keeps it short.",
-    code: "pile",
     active: ["others", "api", "gpu1"],
     packet: { edge: "others-api", label: "still waiting", tone: "danger" },
   });
@@ -286,7 +283,6 @@ function buildAnti(): SimStep[] {
     title: "Ten people get an error",
     narrative: "After 60 seconds the browser side **gives up**. The model doesn't know that. It goes on and writes ten answers for people who are gone.",
     insight: "There's no way to stop the model, so the most expensive machine works for nobody.",
-    code: "timeout",
     active: ["others", "api", "gpu1"],
     packet: { edge: "others-api", label: "timed out", tone: "danger", reverse: true },
     traffic: [{ edge: "api-gpu1", label: "for nobody", tone: "danger", reverse: true, delay: 0.6 }],
@@ -300,7 +296,6 @@ function buildAnti(): SimStep[] {
     title: "They all press Send again",
     narrative: "Ten more requests join the line, so 20 questions now cost **180 seconds**. More people come, and the one web server **falls over** with all open requests.",
     insight: "Slow answers create retries, and retries make it slower. That's how a busy hour becomes an outage.",
-    code: "retry",
     active: ["browser", "others", "api"],
     packet: { edge: "others-api", label: "again!", tone: "danger" },
     traffic: [
@@ -322,7 +317,16 @@ export const aiChat: PatternDefinition = {
   defaultConfig: { spike: false, long: false, crash: false },
   build,
   layout: "auto",
-  snippets: () => import("./snippets/aiChat"),
+  theory: {
+    picture: "Like a bus instead of taxis: many people share one expensive machine.",
+    ideas: [
+      { name: "GPU", what: "The chip that does the model's maths. It's the most expensive part, so the whole design tries to use it well.", on: ["size", "route"] },
+      { name: "Continuous batching", what: "In each round, one server writes one token for many people at once. When someone's answer is done, the next person gets the place.", on: ["batch"] },
+      { name: "Streaming", what: "Each word is sent as soon as it's written. The full answer takes just as long, but nobody looks at an empty screen.", on: ["stream", "save"] },
+      { name: "The chat goes along", what: "The model remembers nothing, so the whole chat is sent each time. Caching its start and shortening old parts save money.", on: ["store", "cache", "shorten"] },
+      { name: "Busy hours and crashes", what: "Limits at the door share the machines fairly. If one server dies, another finishes the sentence.", on: ["limit", "resume"] },
+    ],
+  },
   anti: { title: "One server, one model, no line", build: buildAnti },
   guide: {
     useWhen: [
@@ -340,6 +344,7 @@ export const aiChat: PatternDefinition = {
       { id: "rag", note: "The next feature people ask for: answers from their own documents." },
       { id: "realtime", note: "More about server-sent events, and when a WebSocket fits better." },
       { id: "rateLimiter", note: "How to count messages per user when there are many API servers." },
+      { id: "llmGateway", note: "One door to all models: routing, saved answers and a second provider." },
     ],
   },
   interview: {

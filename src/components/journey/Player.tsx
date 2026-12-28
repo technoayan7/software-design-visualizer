@@ -33,8 +33,8 @@ interface Props {
   top?: ReactNode;
   /** More links under the words of a chapter. */
   more?: (chapter: Chapter) => ReactNode;
-  /** The next journey, if there is one. */
-  next?: { label: string; go: () => void };
+  /** What to do after this journey: another one on the same page, or another page. */
+  next?: { label: string } & ({ go: () => void } | { href: string });
 }
 
 /** Plays one journey: the words, the picture, and a bar to drag through it. */
@@ -126,6 +126,12 @@ export function Player({ showOf, breakable, top, more, next }: Props) {
   const chapter = clock.chapters[Math.min(index, clock.chapters.length - 1)];
   const last = index === clock.chapters.length - 1;
   const on = broken !== breakable?.onWhenWell;
+  const nextLook = broken || !breakable ? PRIMARY : TEXT_LINK;
+  const nextLabel = next && (
+    <>
+      {next.label} <ArrowRight size={16} aria-hidden className="inline" />
+    </>
+  );
 
   return (
     // The journey is always at night, whatever theme the site has.
@@ -134,7 +140,7 @@ export function Player({ showOf, breakable, top, more, next }: Props) {
 
         {top}
         <div className="flex min-h-0 flex-1 flex-col-reverse lg:flex-row sideways:flex-row">
-          <section aria-label="What happens" aria-live="polite" className="relative h-[214px] shrink-0 px-5 sm:px-10 lg:h-auto lg:w-[clamp(340px,33vw,480px)] lg:pl-14 lg:pr-0 sideways:h-auto sideways:w-[42%] sideways:pl-6">
+          <section aria-label="What happens" aria-live="polite" className="relative h-[226px] shrink-0 px-5 sm:px-10 lg:h-auto lg:w-[clamp(340px,33vw,480px)] lg:pl-14 lg:pr-0 sideways:h-auto sideways:w-[42%] sideways:pl-6">
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={`${chapter.id}${broken}`}
@@ -151,11 +157,11 @@ export function Player({ showOf, breakable, top, more, next }: Props) {
                       <breakable.icon size={17} aria-hidden /> {breakable.offer}
                     </button>
                   )}
-                  {last && next && (
-                    <button type="button" onClick={next.go} className={broken || !breakable ? PRIMARY : TEXT_LINK}>
-                      {next.label} <ArrowRight size={16} aria-hidden className="inline" />
-                    </button>
-                  )}
+                  {last && next && ("href" in next ? (
+                    <a href={next.href} className={nextLook}>{nextLabel}</a>
+                  ) : (
+                    <button type="button" onClick={next.go} className={nextLook}>{nextLabel}</button>
+                  ))}
                   {chapter.lesson && (
                     <a href={lessonUrl(chapter.lesson)} className={TEXT_LINK}>
                       Learn<span className="max-lg:sr-only"> this idea</span>: {lessonInfo(chapter.lesson).name} <ArrowRight size={15} aria-hidden className="mb-0.5 inline" />

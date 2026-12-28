@@ -20,6 +20,8 @@ export const CATEGORY_META: Record<Category, { label: string; color: string; tra
   caseStudies: { label: "Case studies", color: "#22d3ee", track: "hld" },
   languageModels: { label: "How AI models work", color: "#c084fc", track: "ai" },
   aiApps: { label: "Building with AI", color: "#f0abfc", track: "ai" },
+  agents: { label: "Agents and tools", color: "#a5b4fc", track: "ai" },
+  aiProduction: { label: "Safe and ready for real users", color: "#fda4af", track: "ai" },
   containers: { label: "Containers", color: "#2496ed", track: "infra" },
   orchestration: { label: "Kubernetes", color: "#6d8ff0", track: "infra" },
   cloud: { label: "Cloud", color: "#fbbf24", track: "infra" },

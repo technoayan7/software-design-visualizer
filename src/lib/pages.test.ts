@@ -18,7 +18,8 @@ describe("pages", () => {
   it("knows the other pages, and says when there is none", () => {
     expect(pageAt("/")).toEqual({ view: "home" });
     expect(pageAt("/mock-interview")).toEqual({ view: "mock" });
-    for (const path of ["/nope", "/observer", "/lessons", "/lessons/nope", "/lessons/constructor"]) expect(pageAt(path)).toBeNull();
+    expect(pageAt("/lessons/")).toEqual({ view: "lessons" });
+    for (const path of ["/nope", "/observer", "/journeys/nope", "/lessons/nope", "/lessons/constructor"]) expect(pageAt(path)).toBeNull();
   });
 
   it("moves old links to the new address, with everything they carried", () => {

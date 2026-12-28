@@ -88,6 +88,15 @@ const LOADERS: Record<PatternId, () => Promise<PatternDefinition>> = {
   rag: () => import("./rag").then((m) => m.rag),
   aiAgents: () => import("./aiAgents").then((m) => m.aiAgents),
   mcp: () => import("./mcp").then((m) => m.mcp),
+  toolCalling: () => import("./toolCalling").then((m) => m.toolCalling),
+  contextEngineering: () => import("./contextEngineering").then((m) => m.contextEngineering),
+  hybridSearch: () => import("./hybridSearch").then((m) => m.hybridSearch),
+  agentMemory: () => import("./agentMemory").then((m) => m.agentMemory),
+  agentTeams: () => import("./agentTeams").then((m) => m.agentTeams),
+  agentHarness: () => import("./agentHarness").then((m) => m.agentHarness),
+  agentSafety: () => import("./agentSafety").then((m) => m.agentSafety),
+  evals: () => import("./evals").then((m) => m.evals),
+  llmGateway: () => import("./llmGateway").then((m) => m.llmGateway),
   guardrails: () => import("./guardrails").then((m) => m.guardrails),
   aiChat: () => import("./aiChat").then((m) => m.aiChat),
   ingress: () => import("./ingress").then((m) => m.ingress),
@@ -122,7 +131,8 @@ const lessons = new Map<PatternId, Promise<PatternDefinition>>();
 export const loadLesson = (id: PatternId) => loadOnce(lessons, id, LOADERS[id]);
 
 const snippets = new Map<PatternId, Promise<PatternSnippets>>();
-export const loadSnippets = (pattern: PatternDefinition) => loadOnce(snippets, pattern.id, () => pattern.snippets().then((m) => m.default));
+/** The code of a lesson, or `null` for a lesson that has theory instead. */
+export const loadSnippets = async ({ id, snippets: load }: PatternDefinition): Promise<PatternSnippets | null> => (load ? loadOnce(snippets, id, () => load().then((m) => m.default)) : null);
 
 /** Runs the scene builder and, for `layout: "auto"` patterns, the dagre pass. */
 export function buildSteps(pattern: PatternDefinition, config: PatternConfig, anti: boolean, direction?: LayoutDirection): SimStep[] {

@@ -1,7 +1,7 @@
 import { withAlpha } from "../../../lib/theme";
 import { between, during, pop, wave } from "../motion";
 import { DIM, GOLD, GREEN, NIGHT, RED, SOFT, WHITE, at, disc, glow, ring, tick, write } from "../pen";
-import { DOOR, SPEED, STORE, THING, WORK, box, card, chip, crate, cross, mono, person, pod, row, sheet, type Scene } from "./kit";
+import { DOOR, SPEED, STORE, THING, WORK, box, card, chip, crate, cross, mono, person, pod, row, sheet, type Scene } from "../kit";
 
 /** What you want, what there is, and a machine for the difference. */
 export const brain: Scene = ({ g, t, since }) => {
