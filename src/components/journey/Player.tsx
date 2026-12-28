@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play, RotateCcw, Volume2, VolumeX, type LucideIcon } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play, RotateCcw, type LucideIcon } from "lucide-react";
 import type { Chapter } from "../../journey/clock";
 import { lessonUrl } from "../../lib/site";
-import { canSpeak, say, speakingSeconds } from "../../lib/voice";
 import { lessonInfo } from "../../patterns/catalog";
 import { PRIMARY } from "../layout/buttons";
 import { createStage, type Show, type Stage } from "./stage";
@@ -49,8 +48,6 @@ export function Player({ showOf, breakable, top, more, next }: Props) {
   const [over, setOver] = useState(false);
   /** It waits while the reader is further down on the page. */
   const [seen, setSeen] = useState(true);
-  /** Whether a voice tells the story. "failed": this browser couldn't speak. */
-  const [voice, setVoice] = useState<"off" | "on" | "failed">("off");
 
   const canvas = useRef<HTMLCanvasElement>(null);
   const area = useRef<HTMLDivElement>(null);
@@ -106,8 +103,6 @@ export function Player({ showOf, breakable, top, more, next }: Props) {
   };
   const toggle = () => {
     if (over) goTo(0);
-    // The voice can't go on in the middle of a sentence, so this part starts again.
-    else if (!playing && voice === "on") goTo(index);
     else setPlaying(!playing);
   };
   const act = useRef({ toggle, goTo, index, seen });
@@ -130,28 +125,6 @@ export function Player({ showOf, breakable, top, more, next }: Props) {
 
   const chapter = clock.chapters[Math.min(index, clock.chapters.length - 1)];
   const last = index === clock.chapters.length - 1;
-
-  const speaking = voice === "on" && seen && (playing || calm);
-  useEffect(() => {
-    const { say: words, seconds, id } = chapter;
-    if (!speaking || !words) return;
-    // Slower, so the picture takes as long as the words. If the voice is slower still, the picture waits for it at the end of the part.
-    const speed = Math.min(1, seconds / speakingSeconds(words));
-    stage.current?.pace(speed, clock.startOf(id) + seconds - 0.01);
-    const stop = say(words, (worked) => {
-      stage.current?.pace(speed, Infinity);
-      if (!worked) setVoice("failed");
-    });
-    return () => {
-      stop();
-      stage.current?.pace(1, Infinity);
-    };
-  }, [speaking, chapter, clock]);
-  const listen = () => {
-    if (voice === "on") return setVoice("off");
-    setVoice("on");
-    goTo(over ? 0 : index);
-  };
   const on = broken !== breakable?.onWhenWell;
   const nextLook = broken || !breakable ? PRIMARY : TEXT_LINK;
   const nextLabel = next && (
@@ -248,19 +221,6 @@ export function Player({ showOf, breakable, top, more, next }: Props) {
             />
             <div ref={knob} aria-hidden className="pointer-events-none absolute size-4 -translate-x-1/2 rounded-full bg-white shadow-[0_0_18px_4px_#ffb648] ring-[#ffb648] peer-focus-visible:ring-4" />
           </div>
-
-          {canSpeak && chapter.say && (
-            <button
-              type="button"
-              aria-pressed={voice === "on"}
-              disabled={voice === "failed"}
-              onClick={listen}
-              className={`ml-auto flex h-11 shrink-0 items-center gap-2 rounded-full border px-4 text-[14.5px] font-medium transition-colors ${voice === "on" ? "border-[#ffb648] bg-[#ffb648] text-[#070b16]" : "border-white/20 bg-[#0d1628]/80 text-zinc-100 hover:border-white/45"}`}
-            >
-              {voice === "failed" ? <VolumeX size={18} aria-hidden /> : <Volume2 size={18} aria-hidden />}
-              {voice === "failed" ? "No voice here" : "Listen"}
-            </button>
-          )}
 
           {breakable && (
             <button
