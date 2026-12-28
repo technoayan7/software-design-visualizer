@@ -17,7 +17,7 @@ Every lesson has an interview card with questions for beginners, experienced eng
 | Creational | Factory Method, Abstract Factory, Builder, Prototype, Singleton |
 | Structural | Adapter, Bridge, Composite, Decorator, Facade, Flyweight, Proxy |
 | Behavioral | Chain of Responsibility, Command, Interpreter, Iterator, Mediator, Memento, Observer, State, Strategy, Template Method, Visitor |
-| Distributed | Circuit Breaker, Retry with Backoff, Saga, Transactional Outbox, CQRS |
+| Distributed (taught as classes in code; on the map they stand with the building blocks of a system) | Circuit Breaker, Retry with Backoff, Saga, Transactional Outbox, CQRS |
 | Concurrency | Threads & Processes, Race Conditions, Deadlocks, Thread Pools, Async & the Event Loop |
 | Object design | Design a Parking Lot, Design an Elevator, Design Splitwise, Design Tic-Tac-Toe |
 
@@ -64,7 +64,6 @@ Each pattern tells an everyday story — coffee add-ons for Decorator, a travel 
 ## Features
 
 - **A camera that follows the story**: when a diagram is too big to read whole, each step zooms in on the boxes it is about (`src/lib/camera.ts`). **Whole diagram** in the player zooms back out. Phones lay diagrams out top to bottom.
-- **Landing page** at `/`: a real lesson that plays by itself and that you can break, the animated journeys, goals to pick from, three ways to practise, and every lesson by track. Lessons open at `/lessons/<name>`, such as `/lessons/url-shortener`.
 - **See it without the pattern** (`A`): the tightly coupled anti-pattern, or for system design the naive setup (one server, no cache, one worker).
 - **Fix it step by step** (`F`): starts from the anti-pattern and applies the refactoring one move at a time (cut a dependency, extract an interface, rewire), with the tangle score dropping as you go. On the HLD, AI and Infra tracks the same mode is **Build it up**: the naive setup grows one piece at a time, each added for a reason.
 - **Interview tab**: a 60-second answer, follow-up questions grouped by level (Beginner, Experienced, Senior / Staff) with short answers, trade-offs to name and, for many lessons, numbers worth remembering.
@@ -73,7 +72,7 @@ Each pattern tells an everyday story — coffee add-ons for Decorator, a travel 
 - **Live system view** (HLD): bursts of requests in flight at once, server health and load bars, metric tiles (hit rate, latency, lag), and "Try it" switches that crash things.
 - **When to use / avoid** tab next to the narrative: use cases, honest costs, and links to related patterns.
 - **Side by side** (`S`): pattern and anti-pattern side by side, each with a tangle score (max fan-out + hard-wired dependencies). Click a half to focus it.
-- **A first visit** (`/`): new readers start with the food order journey, which needs no code, and go on to "What Happens When You Open a Website". The home page only leads to the parts of the site; every lesson is listed on `/lessons`, every journey on `/journeys`.
+- **Home page** (`/`): new readers start with the food order journey, which needs no code, and go on to "What Happens When You Open a Website". A real lesson plays by itself, and you can break it. Below it are the journeys, goals to pick from, and links to lessons, courses and practice. Every lesson is listed on `/lessons`, every journey on `/journeys`. Lessons open at `/lessons/<name>`, such as `/lessons/url-shortener`.
 - **Food order journey** (`/journeys/food-order`): one order, from the phone to the kitchen and back, through seven parts that you can see working. Play it, drag through it, or switch the kitchen off. Drawn on a plain canvas, only from the time on its clock. The story lives in `src/journey/`.
 - **How real software runs** (`/journeys/production`): nine short journeys through one made-up shop, from a code change to a customer's answer: build, deliver, start, request, connect, release, grow, watch, and all of it together. Most of them have something to break: a failing test, a wrong password, a slow bank, a dead machine. Below it, every part has a list of what you need and the real files (Dockerfile, pipeline, Helm, External Secrets, gateway, calls to other services, Kafka, canary, HPA, VPA, alerts), explained line by line, and the theory: what each idea is, why it is done this way, and what goes wrong. The story is in `src/journey/production.ts`, the files in `src/journey/productionGuide.ts`, the theory in `src/journey/productionTheory.ts`.
 - **How an AI assistant works** (`/journeys/ai-assistant`): seven short journeys with one question to a made-up shop's AI: how a model answers, how it looks things up, how it acts, how it is protected, served and checked, and all of it together. Each part can be broken: a made-up answer, an old page, a tool that hangs, a hidden order in a photo, a model that is down, a change that hurts. Below it stand the real files (prompt, search, tool, limits, permission check, gateway, test questions, trace) and the theory. The story is in `src/journey/ai.ts`, the files in `src/journey/aiGuide.ts`, the theory in `src/journey/aiTheory.ts`. Both long journeys run on the same code: `src/journey/parts.ts` and `src/components/journey/PartsJourney.tsx`.
@@ -164,7 +163,7 @@ System-design lessons use `s.infra()` boxes (status `up` / `busy` / `down`, a `l
 
 Code snippets (`snippets: () => import("./snippets/<id>")`) mark executable lines with a trailing `«tag»`. Steps reference tags instead of line numbers, so every listing stays in sync with the animation. The markers are stripped before rendering. LLD patterns must ship all five program languages; HLD and Infra lessons ship at least two, plus optional reference tabs (`nginx`, `redis`, `kafka`, `sql`, `dockerfile`, `yaml`, `shell`, `hcl`, `promql`, `graphql`) whose tags are optional.
 
-AI lessons explain ideas, so they have `theory` and no code: a `picture` from everyday life and three to five `ideas`, each with a `name`, two or three short sentences (`what`) and the step tags it belongs to (`on`).
+AI lessons explain ideas, so they have `theory` and no code: a `picture` from everyday life and three to five `ideas`, each with a `name`, two or three short sentences (`what`) and the step tags it belongs to (`on`). In `anti.build()`, a step's `code` names the idea that is missing there.
 
 ## License
 

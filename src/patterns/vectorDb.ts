@@ -210,6 +210,7 @@ function buildAnti(): SimStep[] {
     title: "Search for the exact words",
     narrative: "Someone looks for *“something hot for a cold day”*. The app asks the table for recipes with **those words**, and finds nothing.",
     insight: "“Tomato soup” is what they want, but it shares no word with the question.",
+    code: "store",
     active: ["app", "rows"],
     packet: { edge: "app-rows", label: "these words?" },
     traffic: [{ edge: "app-rows", label: "0 results", tone: "danger", reverse: true, delay: 0.6 }],
@@ -222,6 +223,7 @@ function buildAnti(): SimStep[] {
     title: "Search by meaning, but read everything",
     narrative: "Now each recipe has its numbers, and the app measures the distance to **all 1,000,000**. It finds the soup, after 400 ms.",
     insight: "The answer is exactly right, and for a few thousand rows this is the best way.",
+    code: "brute",
     active: ["app", "rows"],
     packet: { edge: "app-rows", label: "compare all" },
     traffic: [{ edge: "app-rows", label: "Tomato soup", tone: "success", reverse: true, delay: 0.8 }],
@@ -234,6 +236,7 @@ function buildAnti(): SimStep[] {
     title: "More recipes, longer wait",
     narrative: "The site grows to **5 million** recipes. Five times the data means five times the wait: 2 seconds per search.",
     insight: "The work grows as fast as the table, and nobody waits 2 seconds for a search box.",
+    code: "top",
     active: ["rows"],
   });
 
@@ -243,6 +246,7 @@ function buildAnti(): SimStep[] {
     title: "Dinner time: 50 searches a second",
     narrative: "Each search keeps one processor core busy for 2 seconds. With 8 cores the server finishes **4 a second**, but 50 arrive.",
     insight: "Every person repeats the same walk through all 5 million recipes.",
+    code: "brute",
     active: ["app", "rows"],
     packet: { edge: "app-rows", label: "compare all", tone: "warning" },
     traffic: [1, 2, 3, 4].map((n) => ({ edge: "app-rows", label: "compare all", tone: "warning" as const, delay: n * 0.18 })),
@@ -255,6 +259,7 @@ function buildAnti(): SimStep[] {
     title: "The whole site stops",
     narrative: "After 10 seconds **460 people** are waiting. Normal pages use the same database, so they stop loading too.",
     insight: "A slow search doesn't only hurt the search box: it takes everything beside it down.",
+    code: "brute",
     active: ["app", "rows"],
     packet: { edge: "app-rows", label: "timeout", tone: "danger", reverse: true },
   });

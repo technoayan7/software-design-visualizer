@@ -8,6 +8,7 @@ export const LEVELS = ["Whole systems", "AI systems", "Building blocks", "Code",
 
 const levelOf = ({ category }: LessonInfo) => {
   if (category === "caseStudies") return 0;
+  // Circuit Breaker, Saga and friends are taught as classes in code, so they are LLD lessons. On the map they stand where they work: between services.
   if (category === "distributed") return 2;
   return { ai: 1, hld: 2, lld: 3, infra: 4 }[CATEGORY_META[category].track];
 };

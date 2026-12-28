@@ -135,7 +135,7 @@ export function Player({ showOf, breakable, top, more, next }: Props) {
 
   return (
     // The journey is always at night, whatever theme the site has.
-    <div data-theme="midnight" className="relative isolate flex min-h-0 flex-1 flex-col overflow-hidden bg-[#070b16] text-zinc-200">
+    <div data-theme="night" className="relative isolate flex min-h-0 flex-1 flex-col overflow-hidden bg-[var(--canvas)] text-zinc-200">
         <canvas ref={canvas} data-chapter={chapter.id} aria-hidden className="absolute inset-0 -z-10 size-full" />
 
         {top}

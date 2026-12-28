@@ -157,6 +157,7 @@ function buildAnti(): SimStep[] {
     title: "Thursday, no memory",
     narrative: "Asha asks for something sweet. The helper has forgotten Monday and suggests **walnut brownies**.",
     insight: "For Asha, this isn't a small mistake. It's dangerous.",
+    code: "pick",
     active: ["asha", "app", "llm"],
     packet: { edge: "asha-app", label: "walnut brownies!", tone: "danger", reverse: true },
   });
@@ -167,6 +168,7 @@ function buildAnti(): SimStep[] {
     title: "“Then send all old chats”",
     narrative: "The team turns it round: now **every chat Asha ever had** is sent along, with each question.",
     insight: "Both ways skip the real work: deciding what matters.",
+    code: "recall",
     active: ["log", "llm"],
     packet: { edge: "log-llm", label: "240 chats", tone: "warning" },
   });
@@ -176,6 +178,7 @@ function buildAnti(): SimStep[] {
     title: "In there, but not seen",
     narrative: "The nuts are mentioned once, in chat 187, between shopping lists and jokes. The model reads over it: *“How about almond biscuits?”*",
     insight: "Being *in the text* and being *noticed* are two different things.",
+    code: "recall",
     active: ["llm", "app", "asha"],
     packet: { edge: "app-llm", label: "almond biscuits", tone: "danger", reverse: true },
   });
@@ -185,6 +188,7 @@ function buildAnti(): SimStep[] {
     title: "Old and new, side by side",
     narrative: "In chat 12 Asha ate no meat. By chat 201 Asha does. Both sentences are there, and nobody says which one is **true today**.",
     insight: "A pile of old chats has no idea of *now*.",
+    code: "show",
     active: ["log", "llm"],
     packet: { edge: "log-llm", label: "meat? no meat?", tone: "danger" },
   });
@@ -194,6 +198,7 @@ function buildAnti(): SimStep[] {
     title: "“Please delete my allergy”",
     narrative: "Asha asks what the helper knows, and wants it deleted. Nobody can say. It's **somewhere** in 240 chats.",
     insight: "What you can't list, you can't delete either.",
+    code: "show",
     active: ["asha", "log"],
     packet: { edge: "asha-app", label: "delete it?", tone: "warning" },
   });

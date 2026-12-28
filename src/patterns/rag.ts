@@ -206,6 +206,7 @@ function buildAnti(): SimStep[] {
     title: "Asha asks the model directly",
     narrative: "Asha wants to carry 10 unused days into next year. The app sends her question to the model, and **nothing else**.",
     insight: "It's an exam without the book.",
+    code: "ask",
     active: ["asha", "app", "llm"],
     packet: { edge: "asha-app", label: "carry over?" },
     traffic: [{ edge: "app-llm", label: "carry over?", delay: 0.6 }],
@@ -215,6 +216,7 @@ function buildAnti(): SimStep[] {
     title: "The rule is in a file it never saw",
     narrative: "The limit is **5 days**. It's written in the company's own pages, which were never part of the model's training.",
     insight: "The model doesn't know that it doesn't know.",
+    code: "index",
     active: ["docs"],
   });
 
@@ -223,6 +225,7 @@ function buildAnti(): SimStep[] {
     title: "So it writes what sounds likely",
     narrative: "Many companies on the web allow 10 days, so *“10 days”* is the most likely next words. The model picks **likely**, not **true**.",
     insight: "This is called a *hallucination*: a made-up answer that reads just like a real one.",
+    code: "prompt",
     active: ["llm"],
   });
 
@@ -232,6 +235,7 @@ function buildAnti(): SimStep[] {
     title: "Wrong, and very sure of itself",
     narrative: "*“Yes! You can carry over up to 10 days.”* It's friendly and clear, and there's **no source** to check.",
     insight: "Nothing in the answer tells Asha that it was a guess.",
+    code: "prompt",
     active: ["asha", "app", "llm"],
     packet: { edge: "app-llm", label: "10 days!", tone: "danger", reverse: true },
     traffic: [{ edge: "asha-app", label: "10 days!", tone: "danger", reverse: true, delay: 0.6 }],
@@ -243,6 +247,7 @@ function buildAnti(): SimStep[] {
     title: "In January, five days are gone",
     narrative: "Asha saved all 10 days. HR accepts **5**, and the other 5 are lost. Nobody at the company uses the helper after that.",
     insight: "A better model would still not know this rule. It has to be shown the page.",
+    code: "ask",
     active: ["asha", "docs"],
   });
   return s.steps;

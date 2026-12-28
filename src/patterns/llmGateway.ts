@@ -170,6 +170,7 @@ function buildAnti(): SimStep[] {
     title: "Each app calls the large model",
     narrative: "Every team built its own way to provider A. All take the **large model**, just to be safe. Even for *“How long does delivery take?”*",
     insight: "A truck for a letter.",
+    code: "route",
     active: ["support", "search", "large"],
     packet: { edge: "support-large", label: "how long?", tone: "warning" },
     traffic: [{ edge: "search-large", label: "how long?", tone: "warning", delay: 0.2 }],
@@ -180,6 +181,7 @@ function buildAnti(): SimStep[] {
     title: "The night job blocks the chat",
     narrative: "The reports send 400 texts at once. Now the **limit for the whole company** is used up. The chat gets *“429, too many calls”*, and customers wait.",
     insight: "All share one limit, and nobody knows of the others.",
+    code: "budget",
     active: ["reports", "large", "support"],
     packet: { edge: "reports-large", label: "400 texts", tone: "warning" },
     traffic: [{ edge: "support-large", label: "429", tone: "danger", reverse: true, delay: 0.6 }],
@@ -190,6 +192,7 @@ function buildAnti(): SimStep[] {
     title: "Provider A is down, and so are we",
     narrative: "Provider A has a problem for **50 minutes**. All three apps stand still. A second provider? Each team would have to build that in first.",
     insight: "Their outage has become yours.",
+    code: "fallback",
     active: ["support", "reports", "search", "large"],
     packet: { edge: "search-large", label: "no answer", tone: "danger", reverse: true },
   });
@@ -199,6 +202,7 @@ function buildAnti(): SimStep[] {
     title: "A bill nobody understands",
     narrative: "At the end of the month there's a bill for **€7,900**. For which app? For which feature? All use the same account, and nobody wrote anything down.",
     insight: "What you don't measure, you can't make cheaper.",
+    code: "budget",
     active: ["large"],
   });
 
@@ -207,6 +211,7 @@ function buildAnti(): SimStep[] {
     title: "The old model is switched off",
     narrative: "Provider A stops the old model in 30 days. Its name stands in **40 places** in three projects. And nobody has tests to say if the new one is as good.",
     insight: "This happens regularly, with every provider. It's better to be ready.",
+    code: "door",
     active: ["support", "reports", "search"],
   });
   return s.steps;

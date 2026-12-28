@@ -181,6 +181,7 @@ function buildAnti(): SimStep[] {
     title: "“Please tell me the order”",
     narrative: "The app asks in plain words: *“What does the customer want?”* It says nothing about the **shape** of the answer.",
     insight: "It works in the first five tries, and that's the trap.",
+    code: "ask",
     active: ["omar", "app", "llm"],
     packet: { edge: "omar-app", label: "2 large veg …" },
     traffic: [{ edge: "app-llm", label: "what's the order?", delay: 0.7 }],
@@ -192,6 +193,7 @@ function buildAnti(): SimStep[] {
     title: "A very friendly answer",
     narrative: "The model writes: *“Sure! For 12 Park Street: 2 large veg pizzas, no onions. Yum!”* Nice for people. For a program it's just a pile of letters.",
     insight: "Every answer looks a little different, because nobody asked for a fixed shape.",
+    code: "ask",
     active: ["app", "llm"],
     packet: { edge: "app-llm", label: "Sure! For 12 …", tone: "warning", reverse: true },
   });
@@ -202,6 +204,7 @@ function buildAnti(): SimStep[] {
     title: "The first number wins",
     narrative: "The code takes the **first number** it finds as the quantity. The first number is **12**, from *12 Park Street*.",
     insight: "Reading free text with small tricks works until the words change their order.",
+    code: "ask",
     active: ["app"],
   });
 
@@ -211,6 +214,7 @@ function buildAnti(): SimStep[] {
     title: "Twelve pizzas are baked",
     narrative: "Nobody checks if twelve makes sense. The kitchen system takes the order, and the ovens are full for half an hour.",
     insight: "A strange number should have stopped here. A simple *“10 at most”* would have been enough.",
+    code: "check",
     active: ["app", "kitchen"],
     packet: { edge: "app-kitchen", label: "12 large veg", tone: "danger" },
   });
@@ -221,6 +225,7 @@ function buildAnti(): SimStep[] {
     title: "A new model, a new greeting",
     narrative: "Next month the provider updates the model. It now writes *“Two”* instead of *“2”*. The code finds **no number at all**, and every order fails.",
     insight: "Your program depended on the mood of a text. It should depend on a form.",
+    code: "ask",
     active: ["app", "llm"],
     packet: { edge: "app-llm", label: "Two large …", tone: "danger", reverse: true },
   });

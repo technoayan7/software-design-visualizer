@@ -66,3 +66,14 @@ for (const course of COURSES) {
     expect(errors).toEqual([]);
   });
 }
+
+test("embedding and temperature are explained in the AI course, and only there", async ({ page }) => {
+  const word = page.getByRole("button", { name: /^(embeddings?|temperature)$/i });
+  await page.goto("/courses/ai-engineering");
+  await expect(word.first()).toBeVisible();
+  for (const course of ["go", "prometheus"]) {
+    await page.goto(`/courses/${course}`);
+    await expect(page.locator("article[id]").first()).toBeVisible();
+    await expect(word).toHaveCount(0);
+  }
+});

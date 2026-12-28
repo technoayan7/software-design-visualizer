@@ -68,7 +68,7 @@ AI lessons explain how things work, not how to program them, so `theory` takes t
 
 - **Picture:** one sentence that compares the topic to something from everyday life.
 - **Ideas:** three to five, each with a name and two or three short sentences. The name is the word people use at work, and the text says what it means.
-- **On:** the `code` tags of the steps that show this idea. It lights up while they play.
+- **On:** the `code` tags of the steps that show this idea. It lights up while they play. In the version without the pattern, each mistake names the idea that would have helped.
 
 ## Add to a course
 

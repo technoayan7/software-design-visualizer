@@ -245,6 +245,7 @@ function buildAnti(): SimStep[] {
     title: "One question, one answer",
     narrative: "Meera asks for the same trip. The app passes her words to the model and shows whatever comes back.",
     insight: "The model can only write text here. It has no calendar, no timetable and no mail.",
+    code: "observe",
     active: ["meera", "app", "llm"],
     packet: { edge: "meera-app", label: "plan my trip" },
     traffic: [{ edge: "app-llm", label: "plan my trip", delay: 0.6 }],
@@ -255,6 +256,7 @@ function buildAnti(): SimStep[] {
     title: "It fills the gaps with guesses",
     narrative: "The model once read about a train at **15:10**, so it writes that. It can't look it up, and it doesn't say so.",
     insight: "Without tools, every fact comes from memory, and memory gets old.",
+    code: "run",
     active: ["llm", "search"],
   });
 
@@ -264,6 +266,7 @@ function buildAnti(): SimStep[] {
     title: "“I have mailed Ravi”",
     narrative: "The answer sounds finished: *“Take the 15:10. I have also mailed Ravi.”*",
     insight: "It wrote what a helpful person would say at this point. Saying it isn't the same as doing it.",
+    code: "run",
     active: ["meera", "app", "llm"],
     packet: { edge: "app-llm", label: "15:10, mailed!", tone: "danger", reverse: true },
     traffic: [{ edge: "meera-app", label: "15:10, mailed!", tone: "danger", reverse: true, delay: 0.7 }],
@@ -275,6 +278,7 @@ function buildAnti(): SimStep[] {
     title: "No mail was ever sent",
     narrative: "This program has no code that can send mail. Ravi **knows nothing**.",
     insight: "Trust what your tools report, never what the model says it did.",
+    code: "run",
     active: ["app"],
   });
 
@@ -283,6 +287,7 @@ function buildAnti(): SimStep[] {
     title: "Friday afternoon, at the station",
     narrative: "There is no 15:10 on Fridays. The next train leaves at **16:10**, and nobody is waiting for her in Pune.",
     insight: "One look at the timetable would have been enough. The model just had no way to look.",
+    code: "run",
     active: ["meera", "search"],
   });
   return s.steps;

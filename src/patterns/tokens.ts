@@ -223,6 +223,7 @@ function buildAnti(): SimStep[] {
     title: "“One word is one token”",
     narrative: "The app counts words to plan its costs. A message of **900 words** should be 900 tokens.",
     insight: "It sounds right, and in a quick test nobody notices.",
+    code: "cut",
     active: ["you", "app"],
     packet: { edge: "you-app", label: "900 words" },
   });
@@ -234,6 +235,7 @@ function buildAnti(): SimStep[] {
     title: "The real number is higher",
     narrative: "English needs about 4 tokens for 3 words, so 900 words are about **1,200 tokens**. The bill is a third higher than planned.",
     insight: "You are billed by the tokenizer's count, not by yours.",
+    code: "start",
     active: ["app", "model", "bill"],
     packet: { edge: "app-model", label: "1,200 tokens", tone: "warning" },
     traffic: [{ edge: "model-bill", label: "1,200 in", tone: "warning", delay: 0.6 }],
@@ -246,6 +248,7 @@ function buildAnti(): SimStep[] {
     title: "A user writes in Hindi",
     narrative: "Another 900 words, but this time each word needs about 4 tokens (for example). The app still says 900. It's **3,600**.",
     insight: "The gap depends on the language and on the model, so no single factor can fix the guess.",
+    code: "start",
     active: ["you", "app", "model", "bill"],
     packet: { edge: "you-app", label: "900 words" },
     traffic: [
@@ -261,6 +264,7 @@ function buildAnti(): SimStep[] {
     title: "A long chat gets expensive",
     narrative: "Each turn adds 2,000 tokens, so the app plans 20 × 2,000 = 40,000. But every turn sends the **whole chat** again: 2,000 + 4,000 + … + 40,000 = **420,000**.",
     insight: "Twice as many turns cost about four times as much input, unless you shorten or cache the old part.",
+    code: "bill",
     active: ["app", "model", "bill"],
     packet: { edge: "app-model", label: "turn 1", tone: "warning" },
     traffic: ["turns 1–2", "turns 1–3", "turns 1–20"].map((label, i) => ({ edge: "app-model", label, tone: i === 2 ? ("danger" as const) : ("warning" as const), delay: 0.3 * (i + 1) })),
@@ -274,6 +278,7 @@ function buildAnti(): SimStep[] {
     title: "“It fits”, and then it doesn't",
     narrative: "A user uploads a book of 160,000 words. The app says it fits into 200,000 tokens. Really it's about **213,000**, so the request is refused.",
     insight: "Money is one half of the problem. The other half is errors that only your longest, most serious users see.",
+    code: "window",
     active: ["app", "model"],
     packet: { edge: "app-model", label: "a whole book", tone: "danger" },
     traffic: [

@@ -170,6 +170,7 @@ function buildAnti(): SimStep[] {
     title: "“The window is big, put it all in”",
     narrative: "The model can read a million tokens, so the app sends **everything**: the whole handbook, every message, every field of the order.",
     insight: "It *fits*. That doesn't mean it *helps*.",
+    code: "fetch",
     active: ["docs", "history", "orders", "llm"],
     packet: { edge: "docs-llm", label: "90,000", tone: "warning" },
     traffic: [
@@ -184,6 +185,7 @@ function buildAnti(): SimStep[] {
     title: "Slow and expensive",
     narrative: "Tara waits **11 seconds** for the first word. And you pay for 123,630 tokens, again, with each of her questions.",
     insight: "The model reads the whole pile every single time, even for *“thanks!”*.",
+    code: "fetch",
     active: ["tara", "llm"],
     packet: { edge: "tara-llm", label: "hello?", tone: "warning" },
   });
@@ -193,6 +195,7 @@ function buildAnti(): SimStep[] {
     title: "The right line is lost in the middle",
     narrative: "The painting day **is** in there, between part numbers and old prices. The model misses it and writes: *“I have no information about the painting.”*",
     insight: "The more text, the worse a model finds one small fact in it. People call this **context rot**.",
+    code: "fetch",
     active: ["orders", "llm"],
     packet: { edge: "orders-llm", label: "14 May (missed)", tone: "danger" },
   });
@@ -202,6 +205,7 @@ function buildAnti(): SimStep[] {
     title: "An old page wins",
     narrative: "The handbook still has the rule from 2025: *“7 days to change the colour.”* The model finds that one first and promises it to Tara.",
     insight: "Nobody decided which page counts, so chance did.",
+    code: "fetch",
     active: ["docs", "tara", "llm"],
     packet: { edge: "docs-llm", label: "7 days (2025)", tone: "danger" },
     traffic: [{ edge: "tara-llm", label: "you have 7 days", tone: "danger", reverse: true, delay: 0.7 }],
@@ -213,6 +217,7 @@ function buildAnti(): SimStep[] {
     title: "The pile falls off the desk",
     narrative: "In a longer chat even the big window is **full**. The app cuts off the oldest part, and that's where the shop's rules were. From now on the assistant promises anything.",
     insight: "Something always has to go. Better if you choose it than if it just falls off.",
+    code: "compact",
     active: ["history", "llm"],
     packet: { edge: "history-llm", label: "no more room", tone: "danger" },
   });

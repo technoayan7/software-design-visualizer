@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef, useState, type CSSProperties } from "react";
+import { memo, useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { BaseEdge, EdgeLabelRenderer, Position, type EdgeProps } from "@xyflow/react";
 import { animate, cubicBezier, motion, useReducedMotion } from "framer-motion";
 import { PACKET_BASE_MS, ink } from "../../lib/theme";
@@ -16,7 +16,6 @@ const DASH = { inherit: ["7 5", 24], compose: ["2 5", 21], chaos: ["6 5", 22], c
 const LIGHTS_GAP = 34;
 
 interface OrbProps {
-  edgeId: string;
   path: string;
   packet: PacketData;
   duration: number;
@@ -59,14 +58,15 @@ const TAIL = [
  * A light with a tail and a label that travels along the line. The line is measured on every frame,
  * so a box that is dragged on the way keeps the light on its line.
  */
-function PacketOrb({ edgeId, path, packet, duration, sides }: OrbProps) {
+function PacketOrb({ path, packet, duration, sides }: OrbProps) {
   const measureRef = useRef<SVGPathElement>(null);
   const tailRef = useRef<SVGGElement>(null);
   const orbRef = useRef<SVGGElement>(null);
   const labelRef = useRef<SVGGElement>(null);
   const still = useReducedMotion();
   const [arrival, setArrival] = useState<Point | null>(null);
-  const glowId = `light-${edgeId}`;
+  // Not made from the line's id: side by side, both diagrams can have a line with the same id.
+  const glowId = useId();
   const labelWidth = packet.label.length * CHAR_W + 18;
   // The animation restarts only for a new packet (key); read the rest through a ref.
   const latest = useRef({ reverse: packet.reverse, duration, delay: packet.delay, labelWidth, sides, still });
@@ -257,8 +257,8 @@ function PacketEdgeImpl({
           </div>
         </EdgeLabelRenderer>
       )}
-      {data.packets.map((packet, i) => (
-        <PacketOrb key={packet.key} edgeId={`${id}-${i}`} path={path} packet={packet} duration={PACKET_BASE_MS / speed} sides={sides} />
+      {data.packets.map((packet) => (
+        <PacketOrb key={packet.key} path={path} packet={packet} duration={PACKET_BASE_MS / speed} sides={sides} />
       ))}
     </>
   );

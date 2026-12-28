@@ -267,6 +267,7 @@ function buildAnti(): SimStep[] {
     title: "Other words, no answer",
     narrative: "Someone asks `what does the sky look like?`. It's the same question, but no row has these words: **I don't understand**.",
     insight: "There are endless ways to ask one thing, and each needs its own row.",
+    code: "look",
     active: ["you", "bot", "table"],
     packet: { edge: "you-bot", label: "…look like?" },
     traffic: [{ edge: "bot-table", label: "no row", tone: "danger", reverse: true, delay: 0.5 }, { edge: "you-bot", label: "no answer", tone: "danger", reverse: true, delay: 0.9 }],
@@ -278,6 +279,7 @@ function buildAnti(): SimStep[] {
     title: "So you add more rows",
     narrative: "The team writes **5,000** more rows. The bot now answers 6 of 10 questions, and every change of the opening hours means editing dozens of rows.",
     insight: "The work grows with every question, but the gaps never close.",
+    code: "train",
     active: ["table"],
     packet: { edge: "bot-table", label: "+5,000 rows", tone: "warning" },
   });
@@ -289,6 +291,7 @@ function buildAnti(): SimStep[] {
     title: "A real sentence breaks it",
     narrative: "`Is it nice outside, and are you open?` Two questions in one. There's no row for that, and there never will be. The customer calls the hotline.",
     insight: "Ready answers can't be combined. An LLM builds a new sentence one token at a time, so it can answer things nobody wrote down.",
+    code: "train",
     active: ["you", "bot"],
     packet: { edge: "you-bot", label: "two questions" },
     traffic: [{ edge: "you-bot", label: "no answer", tone: "danger", reverse: true, delay: 0.7 }],
