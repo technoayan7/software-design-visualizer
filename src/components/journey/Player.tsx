@@ -140,7 +140,7 @@ export function Player({ showOf, breakable, top, more, next }: Props) {
 
         {top}
         <div className="flex min-h-0 flex-1 flex-col-reverse lg:flex-row sideways:flex-row">
-          <section aria-label="What happens" aria-live="polite" className="relative h-[214px] shrink-0 px-5 sm:px-10 lg:h-auto lg:w-[clamp(340px,33vw,480px)] lg:pl-14 lg:pr-0 sideways:h-auto sideways:w-[42%] sideways:pl-6">
+          <section aria-label="What happens" aria-live="polite" className="relative h-[226px] shrink-0 px-5 sm:px-10 lg:h-auto lg:w-[clamp(340px,33vw,480px)] lg:pl-14 lg:pr-0 sideways:h-auto sideways:w-[42%] sideways:pl-6">
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={`${chapter.id}${broken}`}
