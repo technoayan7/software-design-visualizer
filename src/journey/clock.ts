@@ -5,6 +5,8 @@ export interface Chapter<Id extends string = string> {
   id: Id;
   title: string;
   text: string;
+  /** What the voice says. Written for listening: it follows the light, and has no code or signs in it. */
+  say?: string;
   /** Where to learn the idea behind it. */
   lesson?: PatternId;
   seconds: number;
